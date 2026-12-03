@@ -15,9 +15,9 @@
     --white: #f5f5f5;
 }
 
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
 
 body {
     margin: 0;
@@ -34,7 +34,7 @@ header {
 }
 
 .logo {
-    font-size: 42px;
+    font-size: 45px;
     font-weight: bold;
     font-style: italic;
     color: var(--gold);
@@ -52,7 +52,7 @@ nav {
     justify-content: center;
     flex-wrap: wrap;
     gap: 22px;
-    padding: 18px 0 0;
+    padding: 20px 0 0;
 }
 
 nav a {
@@ -71,7 +71,7 @@ nav a {
     text-align: center;
     padding: 30px;
     background:
-        linear-gradient(90deg, #000e, #0006),
+        linear-gradient(90deg, #000e, #0008),
         url('https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1400&auto=format&fit=crop')
         center/cover;
 }
@@ -100,7 +100,12 @@ button, .btn {
 }
 
 button:hover, .btn:hover {
-    background: #f0ce60;
+    filter: brightness(1.12);
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
 }
 
 .container {
@@ -112,7 +117,7 @@ button:hover, .btn:hover {
 .section-title {
     text-align: center;
     color: var(--gold);
-    font-size: 26px;
+    font-size: 27px;
     margin-bottom: 25px;
 }
 
@@ -167,41 +172,126 @@ input, select {
     border: 1px solid #493d21;
     border-radius: 12px;
     overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+.image-area {
+    position: relative;
+    background: #242424;
 }
 
 .product img {
     width: 100%;
-    height: 230px;
-    object-fit: cover;
+    height: 240px;
+    object-fit: contain;
     display: block;
+    cursor: zoom-in;
+}
+
+.sin-foto {
+    height: 240px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #888;
+    font-size: 14px;
+}
+
+.etiquetas {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    pointer-events: none;
+}
+
+.etiqueta {
+    background: var(--gold);
+    color: #111;
+    font-size: 10px;
+    font-weight: bold;
+    padding: 6px 9px;
+    border-radius: 4px;
+}
+
+.oferta {
+    background: #c52e35;
+    color: white;
+}
+
+.gallery-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px;
+    background: #111;
+}
+
+.gallery-controls button {
+    padding: 5px 13px;
+    background: #333;
+    color: var(--gold);
+}
+
+.gallery-controls span {
+    font-size: 12px;
+    color: #aaa;
 }
 
 .product-info {
     padding: 17px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
 }
 
 .product h3 {
-    margin: 0 0 10px;
+    margin: 0 0 8px;
+    overflow-wrap: anywhere;
+}
+
+.marca {
+    color: #aaa;
+    font-size: 13px;
+}
+
+.descripcion {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #ccc;
+    overflow-wrap: anywhere;
 }
 
 .price {
-    font-size: 26px;
+    font-size: 27px;
     font-weight: bold;
     color: var(--gold);
-    margin: 12px 0 5px;
+    margin: 10px 0 5px;
+}
+
+.precio-anterior {
+    color: #999;
+    text-decoration: line-through;
+    font-size: 15px;
+    margin-top: 12px;
 }
 
 .installments {
     color: #ccc;
     font-size: 14px;
+    margin-bottom: 10px;
 }
 
 .product select {
     width: 100%;
-    margin: 15px 0 10px;
+    margin: auto 0 10px;
 }
 
-.product button {
+.product button.agregar {
     width: 100%;
 }
 
@@ -226,7 +316,7 @@ input, select {
     position: absolute;
     right: 0;
     top: 0;
-    width: min(420px, 100%);
+    width: min(440px, 100%);
     height: 100%;
     background: #181818;
     border-left: 1px solid var(--gold);
@@ -244,6 +334,11 @@ input, select {
 .cart-item {
     padding: 15px 0;
     border-bottom: 1px solid #444;
+}
+
+.cart-item select {
+    width: 100%;
+    margin: 8px 0;
 }
 
 .remove {
@@ -269,63 +364,92 @@ input, select {
     color: #aaa;
     font-size: 13px;
     margin: 25px 0;
+    line-height: 1.5;
+}
+
+.empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 40px 15px;
+    color: #aaa;
+}
+
+#visor {
+    position: fixed;
+    inset: 0;
+    background: #000e;
+    z-index: 50;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+#visor img {
+    max-width: 95%;
+    max-height: 85vh;
+    object-fit: contain;
+}
+
+#cerrarVisor {
+    position: absolute;
+    top: 15px;
+    right: 15px;
 }
 
 footer {
     border-top: 1px solid #493d21;
     background: #080808;
     text-align: center;
-    padding: 30px 15px;
+    padding: 30px 15px 90px;
     color: #aaa;
     font-size: 13px;
 }
 
 footer strong {
     color: var(--gold);
-    font-size: 23px;
+    font-size: 25px;
+}
+
+#contactar {
+    background: #25d366;
+    display: inline-block;
+    margin-top: 10px;
 }
 
 @media(max-width: 600px) {
-    .logo {
-        font-size: 36px;
-    }
-
-    .hero {
-        min-height: 260px;
-    }
+    .logo { font-size: 36px; }
+    .hero { min-height: 260px; }
 
     .products {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px;
     }
 
-    .product img {
-        height: 155px;
+    .product img, .sin-foto {
+        height: 165px;
     }
 
-    .product-info {
-        padding: 10px;
+    .product-info { padding: 10px; }
+    .product h3 { font-size: 15px; }
+    .price { font-size: 22px; }
+    .installments { font-size: 12px; }
+
+    .product button.agregar {
+        font-size: 11px;
+        padding: 12px 4px;
     }
 
-    .product h3 {
-        font-size: 15px;
-    }
-
-    .price {
-        font-size: 21px;
-    }
-
-    .installments {
+    .product select {
         font-size: 12px;
+        padding: 10px 5px;
     }
 
-    .product button {
+    .filters select { flex: 1; }
+
+    .categories button {
         font-size: 12px;
-        padding: 12px 5px;
-    }
-
-    .filters select {
-        flex: 1;
+        padding: 10px 12px;
     }
 }
 </style>
@@ -339,8 +463,8 @@ footer strong {
 
     <nav>
         <a href="#inicio">INICIO</a>
-        <a href="#catalogo">CATÁLOGO</a>
-        <a href="#catalogo" onclick="cambiarCategoria('Ofertas')">OFERTAS</a>
+        <a href="#catalogo" id="navCatalogo">CATÁLOGO</a>
+        <a href="#catalogo" id="navOfertas">OFERTAS</a>
         <a href="#contacto">CONTACTO</a>
     </nav>
 </header>
@@ -356,152 +480,260 @@ footer strong {
     <h2 class="section-title">Nuestro catálogo</h2>
 
     <div class="categories" id="categorias">
-        <button class="active" data-cat="Todos" onclick="cambiarCategoria('Todos')">Todos</button>
-        <button data-cat="Hombre" onclick="cambiarCategoria('Hombre')">Hombre</button>
-        <button data-cat="Mujer" onclick="cambiarCategoria('Mujer')">Mujer</button>
-        <button data-cat="Unisex" onclick="cambiarCategoria('Unisex')">Unisex</button>
-        <button data-cat="Ofertas" onclick="cambiarCategoria('Ofertas')">Ofertas</button>
+        <button class="active" data-cat="Todos">Todos</button>
+        <button data-cat="Hombre">Hombre</button>
+        <button data-cat="Mujer">Mujer</button>
+        <button data-cat="Unisex">Unisex</button>
+        <button data-cat="Ofertas">Ofertas</button>
     </div>
 
     <div class="filters">
-        <input type="search" id="buscador"
-        placeholder="Buscar zapatillas..."
-        oninput="mostrarProductos()">
 
-        <select id="filtroTalle" onchange="mostrarProductos()">
+        <input type="search" id="buscador"
+        placeholder="Buscar zapatillas...">
+
+        <select id="filtroTalle">
             <option value="">Todos los talles</option>
-            <option>35</option>
-            <option>36</option>
-            <option>37</option>
-            <option>38</option>
-            <option>39</option>
-            <option>40</option>
-            <option>41</option>
-            <option>42</option>
-            <option>43</option>
-            <option>44</option>
-            <option>45</option>
         </select>
+
+        <select id="filtroMarca">
+            <option value="">Todas las marcas</option>
+        </select>
+
+        <select id="orden">
+            <option value="destacados">Destacados</option>
+            <option value="menor">Menor precio</option>
+            <option value="mayor">Mayor precio</option>
+            <option value="nuevos">Últimos actualizados</option>
+        </select>
+
     </div>
 
-    <div class="products" id="productos"></div>
+    <div id="productos" class="products">
+        <p class="empty">Cargando catálogo...</p>
+    </div>
 
     <p class="notice">
-        Catálogo de demostración. Productos y stock ilustrativos.
+        Precios expresados en pesos argentinos.
+        Disponibilidad y entrega sujetas a confirmación.
     </p>
 
 </main>
 
-<button class="cart-button" onclick="abrirCarrito()">
+<button class="cart-button" id="abrirCarrito">
     🛒 Carrito (<span id="cantidad">0</span>)
 </button>
 
-<div class="overlay" id="overlay" onclick="if(event.target===this) cerrarCarrito()">
+<div class="overlay" id="overlay">
     <div class="cart-panel">
 
         <div class="cart-header">
             <h2>Mi carrito</h2>
-            <button onclick="cerrarCarrito()">✕</button>
+            <button id="cerrarCarrito">✕</button>
         </div>
 
         <div id="itemsCarrito"></div>
 
         <p class="total" id="total"></p>
 
-        <select id="formaPago" onchange="actualizarCarrito()">
-            <option value="contado">Contado / Transferencia</option>
-            <option value="cuotas">En dos pagos</option>
-        </select>
-
-        <button class="checkout" onclick="enviarPedido()">
+        <button class="checkout" id="enviarPedido">
             Pedir por WhatsApp
         </button>
 
+        <p class="notice">
+            El pedido se confirma por WhatsApp.
+            Agregar productos al carrito no reserva stock.
+        </p>
+
     </div>
+</div>
+
+<div id="visor">
+    <button id="cerrarVisor">✕</button>
+    <img id="imagenAmpliada" alt="Fotografía del producto">
 </div>
 
 <footer id="contacto">
     <strong>ZapaStyle</strong>
     <p>Tu estilo, tus pasos.</p>
     <p>Consultas y pedidos por WhatsApp.</p>
+
+    <button id="contactar">
+        Consultar por WhatsApp
+    </button>
+
     <p>© 2026 ZapaStyle</p>
 </footer>
 
-<script>
+<script type="module">
 
-// Número de WhatsApp pendiente de configurar.
-const whatsapp = "";
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
-const productos = [
-    {
-        id: 1,
-        nombre: "Urban White",
-        categoria: "Unisex",
-        precio: 50000,
-        cuotas: 60000,
-        talles: [36,37,38,39,40,41,42],
-        oferta: false,
-        imagen: "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600&auto=format&fit=crop"
-    },
-    {
-        id: 2,
-        nombre: "Black Edition",
-        categoria: "Hombre",
-        precio: 50000,
-        cuotas: 60000,
-        talles: [39,40,41,42,43,44],
-        oferta: true,
-        imagen: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&auto=format&fit=crop"
-    },
-    {
-        id: 3,
-        nombre: "Street Style",
-        categoria: "Mujer",
-        precio: 50000,
-        cuotas: 60000,
-        talles: [35,36,37,38,39,40],
-        oferta: false,
-        imagen: "https://images.unsplash.com/photo-1600269452121-4f2416e55c28?w=600&auto=format&fit=crop"
-    },
-    {
-        id: 4,
-        nombre: "Classic Premium",
-        categoria: "Unisex",
-        precio: 50000,
-        cuotas: 60000,
-        talles: [36,37,38,39,40,41,42,43],
-        oferta: true,
-        imagen: "https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=600&auto=format&fit=crop"
-    }
-];
+import {
+    getDatabase,
+    ref,
+    onValue
+}
+from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
+const firebaseConfig = {
+    apiKey: "AIzaSyD1Qm9Yl67KMcUpWc2ubJ8zsW8UVlBDGq0",
+    authDomain: "zapastyle.firebaseapp.com",
+    databaseURL: "https://zapastyle-default-rtdb.firebaseio.com",
+    projectId: "zapastyle",
+    storageBucket: "zapastyle.firebasestorage.app",
+    messagingSenderId: "64354284128",
+    appId: "1:64354284128:web:a8b1ce123ded193e3c0905"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+const $ = id => document.getElementById(id);
+
+let productos = [];
+let whatsapp = "";
 let categoriaActual = "Todos";
 let carrito = [];
+let catalogoCargado = false;
 
 function moneda(valor) {
-    return "$" + valor.toLocaleString("es-AR");
+    return "$" + Number(valor || 0).toLocaleString("es-AR", {
+        maximumFractionDigits: 2
+    });
+}
+
+function escapar(valor) {
+    return String(valor ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    }[c]));
+}
+
+function urlSegura(valor) {
+    try {
+        const url = new URL(valor);
+        return url.protocol === "https:" ? url.href : "";
+    } catch {
+        return "";
+    }
+}
+
+function stockTotal(p) {
+    return Object.values(p.stock || {}).reduce(
+        (total, cantidad) => total + Number(cantidad || 0), 0
+    );
+}
+
+function tallesDisponibles(p) {
+    return Object.keys(p.stock || {})
+        .filter(t => Number(p.stock[t]) > 0)
+        .sort((a,b) => Number(a) - Number(b));
+}
+
+function disponible(p) {
+    return p && p.visible !== false && stockTotal(p) > 0;
+}
+
+function fotosProducto(p) {
+    const fotos = Object.values(
+        p.imagenes || (p.imagen ? [p.imagen] : [])
+    );
+
+    return fotos.map(urlSegura).filter(Boolean);
+}
+
+for (let talle = 35; talle <= 46; talle++) {
+    $("filtroTalle").add(new Option(talle, talle));
 }
 
 function cambiarCategoria(categoria) {
+
     categoriaActual = categoria;
 
     document.querySelectorAll("#categorias button")
-    .forEach(boton => {
-        boton.classList.toggle(
-            "active",
-            boton.dataset.cat === categoria
-        );
-    });
+        .forEach(boton => {
+            boton.classList.toggle(
+                "active",
+                boton.dataset.cat === categoria
+            );
+        });
 
     mostrarProductos();
 }
 
+document.querySelectorAll("#categorias button")
+    .forEach(boton => {
+        boton.onclick = () => cambiarCategoria(boton.dataset.cat);
+    });
+
+$("navCatalogo").onclick = () => cambiarCategoria("Todos");
+$("navOfertas").onclick = () => cambiarCategoria("Ofertas");
+
+$("buscador").oninput = mostrarProductos;
+$("filtroTalle").onchange = mostrarProductos;
+$("filtroMarca").onchange = mostrarProductos;
+$("orden").onchange = mostrarProductos;
+
+onValue(ref(db, "productos"), snapshot => {
+
+    productos = Object.entries(snapshot.val() || {})
+        .map(([id, p]) => ({...p, id}));
+
+    catalogoCargado = true;
+
+    actualizarMarcas();
+    mostrarProductos();
+    actualizarCarrito();
+
+}, error => {
+
+    catalogoCargado = false;
+
+    $("productos").innerHTML =
+        '<p class="empty">No se pudo cargar el catálogo. Intentá nuevamente.</p>';
+
+    console.error(error);
+});
+
+onValue(ref(db, "configuracion/whatsapp"), snapshot => {
+    whatsapp = String(snapshot.val() || "").replace(/\D/g, "");
+});
+
+function actualizarMarcas() {
+
+    const anterior = $("filtroMarca").value;
+
+    const marcas = [...new Set(
+        productos.filter(disponible)
+            .map(p => p.marca)
+            .filter(Boolean)
+    )].sort((a,b) => a.localeCompare(b));
+
+    $("filtroMarca").innerHTML =
+        '<option value="">Todas las marcas</option>';
+
+    marcas.forEach(marca => {
+        $("filtroMarca").add(new Option(marca, marca));
+    });
+
+    if (marcas.includes(anterior)) {
+        $("filtroMarca").value = anterior;
+    }
+}
+
 function mostrarProductos() {
 
-    const texto = document.getElementById("buscador")
-    .value.toLowerCase();
+    if (!catalogoCargado) return;
 
-    const talle = document.getElementById("filtroTalle").value;
+    const texto = $("buscador").value.toLowerCase().trim();
+    const talle = $("filtroTalle").value;
+    const marca = $("filtroMarca").value;
+    const orden = $("orden").value;
 
     const filtrados = productos.filter(p => {
 
@@ -511,172 +743,432 @@ function mostrarProductos() {
             p.categoria === categoriaActual;
 
         const coincideTexto =
-            p.nombre.toLowerCase().includes(texto);
+            `${p.nombre || ""} ${p.marca || ""} ${p.modelo || ""}`
+            .toLowerCase().includes(texto);
 
         const coincideTalle =
-            !talle || p.talles.includes(Number(talle));
+            !talle || Number(p.stock?.[talle] || 0) > 0;
 
-        return coincideCategoria &&
-               coincideTexto &&
-               coincideTalle;
+        const coincideMarca =
+            !marca || p.marca === marca;
+
+        return disponible(p) &&
+            coincideCategoria &&
+            coincideTexto &&
+            coincideTalle &&
+            coincideMarca;
     });
 
-    const contenedor = document.getElementById("productos");
+    filtrados.sort((a,b) => {
 
-    contenedor.innerHTML = "";
+        if (orden === "menor") return a.precio - b.precio;
+
+        if (orden === "mayor") return b.precio - a.precio;
+
+        if (orden === "nuevos") {
+            return (b.actualizado || 0) - (a.actualizado || 0);
+        }
+
+        return Number(!!b.destacado) - Number(!!a.destacado) ||
+            (b.actualizado || 0) - (a.actualizado || 0);
+    });
+
+    $("productos").innerHTML = "";
 
     if (!filtrados.length) {
-        contenedor.innerHTML = "<p>No se encontraron productos.</p>";
+        $("productos").innerHTML =
+            '<p class="empty">No hay productos disponibles para esta búsqueda.</p>';
         return;
     }
 
     filtrados.forEach(p => {
 
-        contenedor.innerHTML += `
-            <article class="product">
-                <img src="${p.imagen}" alt="${p.nombre}"
-                loading="lazy">
+        const fotos = fotosProducto(p);
+        const talles = tallesDisponibles(p);
+        const cuotas = Number(p.cuotas || 2);
+        const financiado = Number(p.precioCuotas || 0);
 
-                <div class="product-info">
-                    <h3>${p.nombre}</h3>
+        let fotoActual = 0;
 
-                    <small>${p.categoria}</small>
+        const tarjeta = document.createElement("article");
 
-                    <div class="price">
-                        ${moneda(p.precio)}
-                    </div>
+        tarjeta.className = "product";
 
-                    <div class="installments">
-                        2 pagos de ${moneda(p.cuotas / 2)}
-                    </div>
+        tarjeta.innerHTML = `
+            <div class="image-area">
 
-                    <select id="talle-${p.id}">
-                        <option value="">Elegir talle</option>
-                        ${p.talles.map(t =>
-                            `<option value="${t}" ${String(t) === talle ? "selected" : ""}>Talle ${t}</option>`
-                        ).join("")}
-                    </select>
+                ${fotos.length
+                    ? `<img class="foto" src="${escapar(fotos[0])}"
+                       alt="${escapar(p.nombre)}" loading="lazy">`
+                    : '<div class="sin-foto">Sin fotografía</div>'
+                }
 
-                    <button onclick="agregarCarrito(${p.id})">
-                        AGREGAR AL CARRITO
-                    </button>
+                <div class="etiquetas">
+                    ${p.oferta
+                        ? '<span class="etiqueta oferta">OFERTA</span>'
+                        : ''}
+                    ${p.destacado
+                        ? '<span class="etiqueta">DESTACADO</span>'
+                        : ''}
                 </div>
-            </article>
+            </div>
+
+            ${fotos.length > 1 ? `
+                <div class="gallery-controls">
+                    <button class="anterior">❮</button>
+                    <span class="contador">1 / ${fotos.length}</span>
+                    <button class="siguiente">❯</button>
+                </div>
+            ` : ""}
+
+            <div class="product-info">
+
+                <h3>${escapar(p.nombre)}</h3>
+
+                <div class="marca">
+                    ${escapar(p.marca)} ${escapar(p.modelo)}
+                </div>
+
+                <p class="descripcion">
+                    ${escapar(p.descripcion)}
+                </p>
+
+                ${p.oferta && p.precioAnterior > p.precio
+                    ? `<div class="precio-anterior">
+                        ${moneda(p.precioAnterior)}
+                       </div>`
+                    : ""}
+
+                <div class="price">${moneda(p.precio)}</div>
+
+                <div class="installments">
+                    Contado / Transferencia
+                </div>
+
+                ${financiado > 0 ? `
+                    <div class="installments">
+                        ${cuotas} pagos de
+                        ${moneda(financiado / cuotas)}
+                    </div>
+                ` : ""}
+
+                <select class="elegir-talle">
+                    <option value="">Elegir talle</option>
+
+                    ${talles.map(t => `
+                        <option value="${escapar(t)}"
+                        ${String(t) === talle ? "selected" : ""}>
+                            Talle ${escapar(t)}
+                        </option>
+                    `).join("")}
+                </select>
+
+                <button class="agregar">
+                    AGREGAR AL CARRITO
+                </button>
+
+            </div>
         `;
+
+        const foto = tarjeta.querySelector(".foto");
+
+        if (foto) {
+
+            foto.onclick = () => abrirVisor(fotos[fotoActual]);
+
+            foto.onerror = () => {
+                foto.alt = "Fotografía no disponible";
+            };
+        }
+
+        function cambiarFoto(paso) {
+
+            fotoActual =
+                (fotoActual + paso + fotos.length) % fotos.length;
+
+            foto.src = fotos[fotoActual];
+
+            tarjeta.querySelector(".contador").textContent =
+                `${fotoActual + 1} / ${fotos.length}`;
+        }
+
+        if (fotos.length > 1) {
+            tarjeta.querySelector(".anterior").onclick =
+                () => cambiarFoto(-1);
+
+            tarjeta.querySelector(".siguiente").onclick =
+                () => cambiarFoto(1);
+        }
+
+        tarjeta.querySelector(".agregar").onclick = () => {
+
+            const talleElegido =
+                tarjeta.querySelector(".elegir-talle").value;
+
+            agregarCarrito(p.id, talleElegido);
+        };
+
+        $("productos").appendChild(tarjeta);
     });
 }
 
-function agregarCarrito(id) {
+function abrirVisor(url) {
+    $("imagenAmpliada").src = url;
+    $("visor").style.display = "flex";
+}
 
-    const producto = productos.find(p => p.id === id);
+$("cerrarVisor").onclick = () => {
+    $("visor").style.display = "none";
+};
 
-    const talle = document.getElementById("talle-" + id).value;
+$("visor").onclick = e => {
+    if (e.target === $("visor")) {
+        $("visor").style.display = "none";
+    }
+};
+
+function agregarCarrito(id, talle) {
 
     if (!talle) {
         alert("Seleccioná un talle.");
         return;
     }
 
-    carrito.push({...producto, talle});
+    const p = productos.find(p => p.id === id);
+
+    if (!disponible(p)) {
+        alert("Este producto ya no está disponible.");
+        return;
+    }
+
+    const cantidadActual = carrito.filter(
+        item => item.id === id && item.talle === talle
+    ).length;
+
+    if (cantidadActual >= Number(p.stock?.[talle] || 0)) {
+        alert("No hay más stock disponible de ese talle.");
+        return;
+    }
+
+    carrito.push({
+        id,
+        talle,
+        pago: "contado"
+    });
 
     actualizarCarrito();
-    abrirCarrito();
+
+    $("overlay").style.display = "block";
 }
 
-function eliminarProducto(indice) {
-    carrito.splice(indice, 1);
-    actualizarCarrito();
+function validarCarrito() {
+
+    const cantidades = {};
+    const anterior = carrito.length;
+
+    carrito = carrito.filter(item => {
+
+        const p = productos.find(p => p.id === item.id);
+
+        if (!disponible(p)) return false;
+
+        const clave = item.id + ":" + item.talle;
+
+        cantidades[clave] = (cantidades[clave] || 0) + 1;
+
+        if (cantidades[clave] > Number(p.stock?.[item.talle] || 0)) {
+            return false;
+        }
+
+        if (!Number(p.precioCuotas || 0)) {
+            item.pago = "contado";
+        }
+
+        return true;
+    });
+
+    return anterior !== carrito.length;
 }
 
 function actualizarCarrito() {
 
-    const formaPago = document.getElementById("formaPago").value;
+    const cambioStock = validarCarrito();
 
-    document.getElementById("cantidad").textContent = carrito.length;
+    $("cantidad").textContent = carrito.length;
 
-    const contenedor = document.getElementById("itemsCarrito");
+    $("itemsCarrito").innerHTML = "";
+
+    if (cambioStock) {
+        const aviso = document.createElement("p");
+        aviso.textContent =
+            "El stock cambió. Se quitaron productos no disponibles.";
+        $("itemsCarrito").appendChild(aviso);
+    }
 
     let total = 0;
 
-    contenedor.innerHTML = "";
+    carrito.forEach((item, i) => {
 
-    carrito.forEach((p, i) => {
+        const p = productos.find(p => p.id === item.id);
 
-        const precio = formaPago === "cuotas" ? p.cuotas : p.precio;
+        if (!p) return;
+
+        const financiado = Number(p.precioCuotas || 0);
+        const cuotas = Number(p.cuotas || 2);
+
+        const precio = item.pago === "cuotas"
+            ? financiado
+            : Number(p.precio);
 
         total += precio;
 
-        contenedor.innerHTML += `
-            <div class="cart-item">
-                <strong>${p.nombre}</strong>
-                <p>Talle: ${p.talle}</p>
-                <p>${moneda(precio)}</p>
-                <button class="remove"
-                onclick="eliminarProducto(${i})">
-                    Eliminar
-                </button>
-            </div>
+        const fila = document.createElement("div");
+
+        fila.className = "cart-item";
+
+        fila.innerHTML = `
+            <strong>${escapar(p.nombre)}</strong>
+
+            <p>Talle: ${escapar(item.talle)}</p>
+
+            <select class="pago">
+                <option value="contado">
+                    Contado: ${moneda(p.precio)}
+                </option>
+
+                ${financiado > 0 ? `
+                    <option value="cuotas">
+                        ${cuotas} pagos de
+                        ${moneda(financiado / cuotas)}
+                    </option>
+                ` : ""}
+            </select>
+
+            <p>Subtotal: ${moneda(precio)}</p>
+
+            <button class="remove">Eliminar</button>
         `;
+
+        const pago = fila.querySelector(".pago");
+
+        pago.value = item.pago;
+
+        pago.onchange = () => {
+            item.pago = pago.value;
+            actualizarCarrito();
+        };
+
+        fila.querySelector(".remove").onclick = () => {
+            carrito.splice(i, 1);
+            actualizarCarrito();
+        };
+
+        $("itemsCarrito").appendChild(fila);
     });
 
     if (!carrito.length) {
-        contenedor.innerHTML = "<p>Tu carrito está vacío.</p>";
+        const aviso = document.createElement("p");
+        aviso.textContent = "Tu carrito está vacío.";
+        $("itemsCarrito").appendChild(aviso);
     }
 
-    document.getElementById("total").textContent =
-        formaPago === "cuotas"
-        ? "Total: " + moneda(total) + " (2 pagos de " + moneda(total / 2) + ")"
-        : "Total: " + moneda(total);
+    $("total").textContent = "Total: " + moneda(total);
+
+    $("enviarPedido").disabled = !carrito.length;
 }
 
-function abrirCarrito() {
-    document.getElementById("overlay").style.display = "block";
+$("abrirCarrito").onclick = () => {
+    actualizarCarrito();
+    $("overlay").style.display = "block";
+};
+
+$("cerrarCarrito").onclick = () => {
+    $("overlay").style.display = "none";
+};
+
+$("overlay").onclick = e => {
+    if (e.target === $("overlay")) {
+        $("overlay").style.display = "none";
+    }
+};
+
+function abrirWhatsApp(mensaje) {
+
+    if (!/^[1-9]\d{7,14}$/.test(whatsapp)) {
+        alert("El número de WhatsApp todavía no está configurado.");
+        return;
+    }
+
+    window.open(
+        "https://wa.me/" + whatsapp +
+        "?text=" + encodeURIComponent(mensaje),
+        "_blank",
+        "noopener,noreferrer"
+    );
 }
 
-function cerrarCarrito() {
-    document.getElementById("overlay").style.display = "none";
-}
+$("enviarPedido").onclick = () => {
 
-function enviarPedido() {
+    if (validarCarrito()) {
+        actualizarCarrito();
+        alert("El stock cambió. Revisá tu carrito antes de continuar.");
+        return;
+    }
 
     if (!carrito.length) {
         alert("Tu carrito está vacío.");
         return;
     }
 
-    if (!whatsapp) {
-        alert("Todavía falta configurar el número de WhatsApp.");
-        return;
-    }
+    let mensaje =
+        "¡Hola ZapaStyle! Quiero consultar por el siguiente pedido:\n\n";
 
-    const formaPago = document.getElementById("formaPago").value;
-
-    let mensaje = "Hola ZapaStyle! Quiero realizar el siguiente pedido:\n\n";
     let total = 0;
 
-    carrito.forEach(p => {
+    carrito.forEach((item, i) => {
 
-        const precio = formaPago === "cuotas" ? p.cuotas : p.precio;
+        const p = productos.find(p => p.id === item.id);
 
-        mensaje += `${p.nombre} - Talle ${p.talle} - ${moneda(precio)}\n`;
+        const precio = item.pago === "cuotas"
+            ? Number(p.precioCuotas)
+            : Number(p.precio);
+
+        mensaje += `${i + 1}. ${p.nombre}\n`;
+        mensaje += `Talle: ${item.talle}\n`;
+
+        if (item.pago === "cuotas") {
+
+            const cuotas = Number(p.cuotas || 2);
+
+            mensaje += `Forma de pago: ${cuotas} pagos de `;
+            mensaje += moneda(precio / cuotas) + "\n";
+
+        } else {
+            mensaje += "Forma de pago: Contado / Transferencia\n";
+        }
+
+        mensaje += `Subtotal: ${moneda(precio)}\n\n`;
 
         total += precio;
     });
 
-    mensaje += "\nTotal: " + moneda(total);
+    mensaje += "TOTAL: " + moneda(total);
+    mensaje += "\n\n¿Me confirman disponibilidad y entrega?";
 
-    mensaje += "\nForma de pago: " +
-        (formaPago === "cuotas" ? "Dos pagos" : "Contado / Transferencia");
+    abrirWhatsApp(mensaje);
+};
 
-    window.open(
-        "https://wa.me/" + whatsapp + "?text=" +
-        encodeURIComponent(mensaje),
-        "_blank",
-        "noopener,noreferrer"
-    );
-}
+$("contactar").onclick = () => {
+    abrirWhatsApp("¡Hola ZapaStyle! Quisiera consultar por las zapatillas.");
+};
 
-mostrarProductos();
+document.addEventListener("keydown", e => {
+    if (e.key === "Escape") {
+        $("visor").style.display = "none";
+        $("overlay").style.display = "none";
+    }
+});
+
 actualizarCarrito();
 
 </script>
