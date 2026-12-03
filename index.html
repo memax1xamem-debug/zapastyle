@@ -1,0 +1,685 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101010">
+<title>ZapaStyle | Tu estilo, tus pasos</title>
+
+<style>
+:root {
+    --gold: #d4af37;
+    --black: #101010;
+    --card: #1b1b1b;
+    --white: #f5f5f5;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--black);
+    color: var(--white);
+    font-family: Arial, sans-serif;
+}
+
+header {
+    background: #080808;
+    border-bottom: 1px solid var(--gold);
+    padding: 22px 15px;
+    text-align: center;
+}
+
+.logo {
+    font-size: 42px;
+    font-weight: bold;
+    font-style: italic;
+    color: var(--gold);
+    letter-spacing: -2px;
+}
+
+.slogan {
+    font-size: 10px;
+    letter-spacing: 5px;
+    margin-top: 6px;
+}
+
+nav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 22px;
+    padding: 18px 0 0;
+}
+
+nav a {
+    color: var(--gold);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.hero {
+    min-height: 330px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 30px;
+    background:
+        linear-gradient(90deg, #000e, #0006),
+        url('https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1400&auto=format&fit=crop')
+        center/cover;
+}
+
+.hero h1 {
+    font-size: clamp(32px, 6vw, 55px);
+    color: var(--gold);
+    margin: 0;
+    text-transform: uppercase;
+}
+
+.hero p {
+    color: #eee;
+    line-height: 1.6;
+}
+
+button, .btn {
+    background: var(--gold);
+    color: #111;
+    border: none;
+    padding: 13px 20px;
+    border-radius: 7px;
+    font-weight: bold;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+button:hover, .btn:hover {
+    background: #f0ce60;
+}
+
+.container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 25px 15px;
+}
+
+.section-title {
+    text-align: center;
+    color: var(--gold);
+    font-size: 26px;
+    margin-bottom: 25px;
+}
+
+.filters {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+input, select {
+    background: #1b1b1b;
+    border: 1px solid #555;
+    color: white;
+    padding: 13px;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+#buscador {
+    flex: 1;
+    min-width: 180px;
+}
+
+.categories {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.categories button {
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+}
+
+.categories button.active {
+    background: var(--gold);
+    color: #111;
+}
+
+.products {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 20px;
+}
+
+.product {
+    background: var(--card);
+    border: 1px solid #493d21;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.product img {
+    width: 100%;
+    height: 230px;
+    object-fit: cover;
+    display: block;
+}
+
+.product-info {
+    padding: 17px;
+}
+
+.product h3 {
+    margin: 0 0 10px;
+}
+
+.price {
+    font-size: 26px;
+    font-weight: bold;
+    color: var(--gold);
+    margin: 12px 0 5px;
+}
+
+.installments {
+    color: #ccc;
+    font-size: 14px;
+}
+
+.product select {
+    width: 100%;
+    margin: 15px 0 10px;
+}
+
+.product button {
+    width: 100%;
+}
+
+.cart-button {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 10;
+    border-radius: 30px;
+    box-shadow: 0 4px 20px #0008;
+}
+
+.overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #000b;
+    z-index: 20;
+}
+
+.cart-panel {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: min(420px, 100%);
+    height: 100%;
+    background: #181818;
+    border-left: 1px solid var(--gold);
+    padding: 22px;
+    overflow-y: auto;
+}
+
+.cart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--gold);
+}
+
+.cart-item {
+    padding: 15px 0;
+    border-bottom: 1px solid #444;
+}
+
+.remove {
+    background: transparent;
+    color: #ff8888;
+    padding: 8px 0;
+}
+
+.total {
+    color: var(--gold);
+    font-size: 23px;
+    font-weight: bold;
+}
+
+.checkout {
+    width: 100%;
+    background: #25d366;
+    margin-top: 15px;
+}
+
+.notice {
+    text-align: center;
+    color: #aaa;
+    font-size: 13px;
+    margin: 25px 0;
+}
+
+footer {
+    border-top: 1px solid #493d21;
+    background: #080808;
+    text-align: center;
+    padding: 30px 15px;
+    color: #aaa;
+    font-size: 13px;
+}
+
+footer strong {
+    color: var(--gold);
+    font-size: 23px;
+}
+
+@media(max-width: 600px) {
+    .logo {
+        font-size: 36px;
+    }
+
+    .hero {
+        min-height: 260px;
+    }
+
+    .products {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .product img {
+        height: 155px;
+    }
+
+    .product-info {
+        padding: 10px;
+    }
+
+    .product h3 {
+        font-size: 15px;
+    }
+
+    .price {
+        font-size: 21px;
+    }
+
+    .installments {
+        font-size: 12px;
+    }
+
+    .product button {
+        font-size: 12px;
+        padding: 12px 5px;
+    }
+
+    .filters select {
+        flex: 1;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header id="inicio">
+    <div class="logo">ZapaStyle</div>
+    <div class="slogan">TU ESTILO, TUS PASOS</div>
+
+    <nav>
+        <a href="#inicio">INICIO</a>
+        <a href="#catalogo">CATÁLOGO</a>
+        <a href="#catalogo" onclick="cambiarCategoria('Ofertas')">OFERTAS</a>
+        <a href="#contacto">CONTACTO</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <h1>Marcá la diferencia</h1>
+    <p>Encontrá las zapatillas que van con tu estilo.</p>
+    <a class="btn" href="#catalogo">VER CATÁLOGO</a>
+</section>
+
+<main class="container" id="catalogo">
+
+    <h2 class="section-title">Nuestro catálogo</h2>
+
+    <div class="categories" id="categorias">
+        <button class="active" data-cat="Todos" onclick="cambiarCategoria('Todos')">Todos</button>
+        <button data-cat="Hombre" onclick="cambiarCategoria('Hombre')">Hombre</button>
+        <button data-cat="Mujer" onclick="cambiarCategoria('Mujer')">Mujer</button>
+        <button data-cat="Unisex" onclick="cambiarCategoria('Unisex')">Unisex</button>
+        <button data-cat="Ofertas" onclick="cambiarCategoria('Ofertas')">Ofertas</button>
+    </div>
+
+    <div class="filters">
+        <input type="search" id="buscador"
+        placeholder="Buscar zapatillas..."
+        oninput="mostrarProductos()">
+
+        <select id="filtroTalle" onchange="mostrarProductos()">
+            <option value="">Todos los talles</option>
+            <option>35</option>
+            <option>36</option>
+            <option>37</option>
+            <option>38</option>
+            <option>39</option>
+            <option>40</option>
+            <option>41</option>
+            <option>42</option>
+            <option>43</option>
+            <option>44</option>
+            <option>45</option>
+        </select>
+    </div>
+
+    <div class="products" id="productos"></div>
+
+    <p class="notice">
+        Catálogo de demostración. Productos y stock ilustrativos.
+    </p>
+
+</main>
+
+<button class="cart-button" onclick="abrirCarrito()">
+    🛒 Carrito (<span id="cantidad">0</span>)
+</button>
+
+<div class="overlay" id="overlay" onclick="if(event.target===this) cerrarCarrito()">
+    <div class="cart-panel">
+
+        <div class="cart-header">
+            <h2>Mi carrito</h2>
+            <button onclick="cerrarCarrito()">✕</button>
+        </div>
+
+        <div id="itemsCarrito"></div>
+
+        <p class="total" id="total"></p>
+
+        <select id="formaPago" onchange="actualizarCarrito()">
+            <option value="contado">Contado / Transferencia</option>
+            <option value="cuotas">En dos pagos</option>
+        </select>
+
+        <button class="checkout" onclick="enviarPedido()">
+            Pedir por WhatsApp
+        </button>
+
+    </div>
+</div>
+
+<footer id="contacto">
+    <strong>ZapaStyle</strong>
+    <p>Tu estilo, tus pasos.</p>
+    <p>Consultas y pedidos por WhatsApp.</p>
+    <p>© 2026 ZapaStyle</p>
+</footer>
+
+<script>
+
+// Número de WhatsApp pendiente de configurar.
+const whatsapp = "";
+
+const productos = [
+    {
+        id: 1,
+        nombre: "Urban White",
+        categoria: "Unisex",
+        precio: 50000,
+        cuotas: 60000,
+        talles: [36,37,38,39,40,41,42],
+        oferta: false,
+        imagen: "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600&auto=format&fit=crop"
+    },
+    {
+        id: 2,
+        nombre: "Black Edition",
+        categoria: "Hombre",
+        precio: 50000,
+        cuotas: 60000,
+        talles: [39,40,41,42,43,44],
+        oferta: true,
+        imagen: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&auto=format&fit=crop"
+    },
+    {
+        id: 3,
+        nombre: "Street Style",
+        categoria: "Mujer",
+        precio: 50000,
+        cuotas: 60000,
+        talles: [35,36,37,38,39,40],
+        oferta: false,
+        imagen: "https://images.unsplash.com/photo-1600269452121-4f2416e55c28?w=600&auto=format&fit=crop"
+    },
+    {
+        id: 4,
+        nombre: "Classic Premium",
+        categoria: "Unisex",
+        precio: 50000,
+        cuotas: 60000,
+        talles: [36,37,38,39,40,41,42,43],
+        oferta: true,
+        imagen: "https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=600&auto=format&fit=crop"
+    }
+];
+
+let categoriaActual = "Todos";
+let carrito = [];
+
+function moneda(valor) {
+    return "$" + valor.toLocaleString("es-AR");
+}
+
+function cambiarCategoria(categoria) {
+    categoriaActual = categoria;
+
+    document.querySelectorAll("#categorias button")
+    .forEach(boton => {
+        boton.classList.toggle(
+            "active",
+            boton.dataset.cat === categoria
+        );
+    });
+
+    mostrarProductos();
+}
+
+function mostrarProductos() {
+
+    const texto = document.getElementById("buscador")
+    .value.toLowerCase();
+
+    const talle = document.getElementById("filtroTalle").value;
+
+    const filtrados = productos.filter(p => {
+
+        const coincideCategoria =
+            categoriaActual === "Todos" ||
+            (categoriaActual === "Ofertas" && p.oferta) ||
+            p.categoria === categoriaActual;
+
+        const coincideTexto =
+            p.nombre.toLowerCase().includes(texto);
+
+        const coincideTalle =
+            !talle || p.talles.includes(Number(talle));
+
+        return coincideCategoria &&
+               coincideTexto &&
+               coincideTalle;
+    });
+
+    const contenedor = document.getElementById("productos");
+
+    contenedor.innerHTML = "";
+
+    if (!filtrados.length) {
+        contenedor.innerHTML = "<p>No se encontraron productos.</p>";
+        return;
+    }
+
+    filtrados.forEach(p => {
+
+        contenedor.innerHTML += `
+            <article class="product">
+                <img src="${p.imagen}" alt="${p.nombre}"
+                loading="lazy">
+
+                <div class="product-info">
+                    <h3>${p.nombre}</h3>
+
+                    <small>${p.categoria}</small>
+
+                    <div class="price">
+                        ${moneda(p.precio)}
+                    </div>
+
+                    <div class="installments">
+                        2 pagos de ${moneda(p.cuotas / 2)}
+                    </div>
+
+                    <select id="talle-${p.id}">
+                        <option value="">Elegir talle</option>
+                        ${p.talles.map(t =>
+                            `<option value="${t}" ${String(t) === talle ? "selected" : ""}>Talle ${t}</option>`
+                        ).join("")}
+                    </select>
+
+                    <button onclick="agregarCarrito(${p.id})">
+                        AGREGAR AL CARRITO
+                    </button>
+                </div>
+            </article>
+        `;
+    });
+}
+
+function agregarCarrito(id) {
+
+    const producto = productos.find(p => p.id === id);
+
+    const talle = document.getElementById("talle-" + id).value;
+
+    if (!talle) {
+        alert("Seleccioná un talle.");
+        return;
+    }
+
+    carrito.push({...producto, talle});
+
+    actualizarCarrito();
+    abrirCarrito();
+}
+
+function eliminarProducto(indice) {
+    carrito.splice(indice, 1);
+    actualizarCarrito();
+}
+
+function actualizarCarrito() {
+
+    const formaPago = document.getElementById("formaPago").value;
+
+    document.getElementById("cantidad").textContent = carrito.length;
+
+    const contenedor = document.getElementById("itemsCarrito");
+
+    let total = 0;
+
+    contenedor.innerHTML = "";
+
+    carrito.forEach((p, i) => {
+
+        const precio = formaPago === "cuotas" ? p.cuotas : p.precio;
+
+        total += precio;
+
+        contenedor.innerHTML += `
+            <div class="cart-item">
+                <strong>${p.nombre}</strong>
+                <p>Talle: ${p.talle}</p>
+                <p>${moneda(precio)}</p>
+                <button class="remove"
+                onclick="eliminarProducto(${i})">
+                    Eliminar
+                </button>
+            </div>
+        `;
+    });
+
+    if (!carrito.length) {
+        contenedor.innerHTML = "<p>Tu carrito está vacío.</p>";
+    }
+
+    document.getElementById("total").textContent =
+        formaPago === "cuotas"
+        ? "Total: " + moneda(total) + " (2 pagos de " + moneda(total / 2) + ")"
+        : "Total: " + moneda(total);
+}
+
+function abrirCarrito() {
+    document.getElementById("overlay").style.display = "block";
+}
+
+function cerrarCarrito() {
+    document.getElementById("overlay").style.display = "none";
+}
+
+function enviarPedido() {
+
+    if (!carrito.length) {
+        alert("Tu carrito está vacío.");
+        return;
+    }
+
+    if (!whatsapp) {
+        alert("Todavía falta configurar el número de WhatsApp.");
+        return;
+    }
+
+    const formaPago = document.getElementById("formaPago").value;
+
+    let mensaje = "Hola ZapaStyle! Quiero realizar el siguiente pedido:\n\n";
+    let total = 0;
+
+    carrito.forEach(p => {
+
+        const precio = formaPago === "cuotas" ? p.cuotas : p.precio;
+
+        mensaje += `${p.nombre} - Talle ${p.talle} - ${moneda(precio)}\n`;
+
+        total += precio;
+    });
+
+    mensaje += "\nTotal: " + moneda(total);
+
+    mensaje += "\nForma de pago: " +
+        (formaPago === "cuotas" ? "Dos pagos" : "Contado / Transferencia");
+
+    window.open(
+        "https://wa.me/" + whatsapp + "?text=" +
+        encodeURIComponent(mensaje),
+        "_blank",
+        "noopener,noreferrer"
+    );
+}
+
+mostrarProductos();
+actualizarCarrito();
+
+</script>
+
+</body>
+</html>
