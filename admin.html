@@ -344,6 +344,12 @@ small { color: #aaa; }
 .socio-saldo strong.socio-alerta{color:#ff9999}
 @media(max-width:1000px){#ecoSocios{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){#ecoSocios{grid-template-columns:1fr}}
+
+.admin-nav{display:flex;align-items:center;gap:16px;margin-bottom:20px;color:var(--gold)}
+.menu-admin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.menu-admin button{text-align:left;background:#1c1c1c;color:var(--gold);border:1px solid #806c2d;padding:22px 16px;min-height:100px;border-radius:12px}
+.menu-admin strong,.menu-admin small{display:block}.menu-admin small{margin-top:8px;font-weight:normal;line-height:1.4}
+@media(max-width:650px){.menu-admin{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.menu-admin button{padding:14px 10px}}
 </style>
 </head>
 
@@ -393,8 +399,9 @@ small { color: #aaa; }
 
 <main id="panel" class="container" hidden>
 
-    <div class="acciones" style="margin-bottom:20px"><a class="btn" href="#moduloVentas">Registrar venta</a><a class="btn secondary" href="#historialVentas">Historial y cobranzas</a><a class="btn secondary" href="#listaClientes">Clientes</a><a class="btn" href="#economiaPanel">Economía y caja</a></div>
-    <div class="stats">
+<nav class="admin-nav" aria-label="Navegación"><button type="button" id="volverInicio" hidden>← Menú principal</button><strong id="seccionActual">Inicio</strong></nav><div id="mensaje" class="mensaje" role="status" hidden></div>
+<section data-vista="inicio" id="inicioPanel"><div class="menu-admin"><button type="button" data-ir="agregar"><strong>Agregar productos</strong><small>Modelos, precios y fotos</small></button><button type="button" data-ir="productos"><strong>Administrar productos</strong><small>Catálogo y stock</small></button><button type="button" data-ir="compras"><strong>Compras</strong><small>Ingreso de mercadería y costos</small></button><button type="button" data-ir="venta"><strong>Registrar ventas</strong><small>Contado y cuotas</small></button><button type="button" data-ir="historial"><strong>Ventas y cobranzas</strong><small>Historial y pagos</small></button><button type="button" data-ir="clientes"><strong>Clientes</strong><small>Datos de clientes</small></button><button type="button" data-ir="economia"><strong>Economía y caja</strong><small>Balance y movimientos</small></button><button type="button" data-ir="socios"><strong>Socios y ganancias</strong><small>Balances y retiros</small></button><button type="button" data-ir="config"><strong>Configuración</strong><small>WhatsApp del negocio</small></button></div></section>
+    <div class="stats" data-vista="inicio">
 
         <div class="stat">
             Productos
@@ -418,7 +425,7 @@ small { color: #aaa; }
 
     </div>
 
-    <div class="card">
+    <div class="card" data-vista="config" hidden>
 
         <h2>Configuración del negocio</h2>
 
@@ -443,14 +450,11 @@ small { color: #aaa; }
 
     </div>
 
-    <div id="mensaje" class="mensaje"
-    role="status" hidden></div>
 
-    <button id="nuevoProducto" class="full">
+
+    <button id="nuevoProducto" class="full" hidden>
         + AGREGAR PRODUCTO
     </button>
-
-    <br><br>
 
     <section class="card" id="editor" hidden>
 
@@ -591,7 +595,7 @@ small { color: #aaa; }
 
     </section>
 
-    <section class="card">
+    <section class="card" data-vista="productos" hidden>
 
         <h2>Administrar productos</h2>
 
@@ -602,12 +606,12 @@ small { color: #aaa; }
 
     </section>
 
-<section class="card" id="moduloVentas">
+<section class="card" id="moduloVentas" data-vista="venta" hidden>
 <h2>Registrar venta</h2><form id="formVenta"><label>Socio vendedor</label><select id="socioVenta" required><option value="">Elegir socio</option><option>Beto</option><option>Yamila</option><option>Dorys</option></select><div class="grid"><div><label>Cliente</label><input id="clienteVenta" required maxlength="120"></div><div><label>Teléfono</label><input id="telVenta" type="tel" required maxlength="30"></div></div>
 <div class="grid"><div><label>Producto</label><select id="productoVenta"></select></div><div><label>Talle</label><select id="talleVenta"></select></div><div><label>Cantidad</label><input id="cantidadVenta" type="number" min="1" step="1" value="1"></div><div><label>Forma de pago</label><select id="pagoVenta"><option value="contado">Contado</option><option value="cuotas">Cuotas</option></select></div></div><button type="button" id="agregarVenta">Agregar par(es)</button><div id="lineasVenta"></div><h3 id="totalVenta">Total: $0</h3><label>Importe recibido</label><input id="recibidoVenta" type="number" min="0" step="0.01" value="0" required><p id="saldoVenta"></p><button type="submit" id="confirmarVenta">Confirmar venta</button><p id="estadoVenta" role="status"></p></form></section>
-<section class="card"><h2>Historial de ventas y cobranzas</h2><p id="resumenVentas"></p><input id="buscarVenta" type="search" placeholder="Buscar cliente o teléfono"><div id="historialVentas"></div></section>
-<section class="card"><h2>Clientes</h2><div id="listaClientes"></div></section>
-<section class="card" id="economiaPanel"><h2>Economía y caja</h2><p id="ecoResumen"></p><p id="ecoAviso"></p><h3>Costos iniciales de mercadería existente</h3><form id="ecoCosto"><label>Producto</label><select id="ecoProducto" required></select><label>Costo unitario inicial ($)</label><input id="ecoUnitario" type="number" min="0.01" step="0.01" required><button>Guardar costo inicial</button></form><div id="ecoCostos"></div><h3>Compras a proveedores (contado)</h3><form id="ecoCompra"><label>Proveedor</label><input id="ecoProveedor" required><label>Producto existente</label><select id="ecoCompraProducto" required></select><div class="grid"><div><label>Talle</label><select id="ecoTalle"></select></div><div><label>Cantidad</label><input id="ecoCantidad" type="number" min="1" step="1" required></div><div><label>Costo por par</label><input id="ecoPrecio" type="number" min="0.01" step="0.01" required></div></div><button>Registrar compra</button></form><h3>Caja, gastos y aportes</h3><form id="ecoMovimiento"><label>Tipo</label><select id="ecoTipo"><option value="apertura">Saldo inicial de caja</option><option value="aporte">Aporte nuevo</option><option value="gasto">Gasto individual</option><option value="retiro">Retiro de ganancias</option></select><label>Socio (para aportes, gastos y retiros)</label><select id="ecoSocio"><option>Beto</option><option>Yamila</option><option>Dorys</option></select><label>Concepto</label><input id="ecoConcepto" required><label>Importe</label><input id="ecoImporte" type="number" min="0" step="0.01" required><button>Registrar movimiento</button></form><h3>Socios y ganancias</h3><div id="ecoSocios"></div><h3>Movimientos y compras</h3><div id="ecoHistorial"></div></section></main>
+<section class="card" data-vista="historial" hidden><h2>Historial de ventas y cobranzas</h2><p id="resumenVentas"></p><input id="buscarVenta" type="search" placeholder="Buscar cliente o teléfono"><div id="historialVentas"></div></section>
+<section class="card" data-vista="clientes" hidden><h2>Clientes</h2><div id="listaClientes"></div></section>
+<section class="card" id="economiaPanel" data-vista="economia" hidden><h2>Economía y caja</h2><p id="ecoResumen"></p><p id="ecoAviso"></p></section><section class="card" data-vista="compras" hidden><h2>Compras y costos</h2><h3>Costos iniciales de mercadería existente</h3><form id="ecoCosto"><label>Producto</label><select id="ecoProducto" required></select><label>Costo unitario inicial ($)</label><input id="ecoUnitario" type="number" min="0.01" step="0.01" required><button>Guardar costo inicial</button></form><div id="ecoCostos"></div><h3>Compras a proveedores (contado)</h3><form id="ecoCompra"><label>Proveedor</label><input id="ecoProveedor" required><label>Producto existente</label><select id="ecoCompraProducto" required></select><div class="grid"><div><label>Talle</label><select id="ecoTalle"></select></div><div><label>Cantidad</label><input id="ecoCantidad" type="number" min="1" step="1" required></div><div><label>Costo por par</label><input id="ecoPrecio" type="number" min="0.01" step="0.01" required></div></div><button>Registrar compra</button></form></section><section class="card" data-vista="economia" hidden><h3>Caja, gastos y aportes</h3><form id="ecoMovimiento"><label>Tipo</label><select id="ecoTipo"><option value="apertura">Saldo inicial de caja</option><option value="aporte">Aporte nuevo</option><option value="gasto">Gasto individual</option><option value="retiro">Retiro de ganancias</option></select><label>Socio (para aportes, gastos y retiros)</label><select id="ecoSocio"><option>Beto</option><option>Yamila</option><option>Dorys</option></select><label>Concepto</label><input id="ecoConcepto" required><label>Importe</label><input id="ecoImporte" type="number" min="0" step="0.01" required><button>Registrar movimiento</button></form></section><section class="card" data-vista="socios" hidden><h2>Socios y ganancias</h2><div id="ecoSocios"></div><button type="button" id="irRetiro">Registrar retiro de ganancias</button></section><section class="card" data-vista="economia" hidden><h3>Movimientos y compras</h3><div id="ecoHistorial"></div></section></main>
 
 <script type="module">
 
@@ -731,6 +735,28 @@ function actualizarBotones() {
     });
 }
 
+
+const nombresVista = {'inicio': 'Inicio', 'agregar': 'Agregar productos', 'productos': 'Administrar productos', 'compras': 'Compras', 'venta': 'Registrar ventas', 'historial': 'Ventas y cobranzas', 'clientes': 'Clientes', 'economia': 'Economía y caja', 'socios': 'Socios y ganancias', 'config': 'Configuración'};
+let vistaActual='inicio';
+function mostrarVista(vista){
+ vistaActual=vista;
+ document.querySelectorAll('[data-vista]').forEach(el=>el.hidden=el.dataset.vista!==vista);
+ $('editor').hidden=vista!=='agregar';
+ $('volverInicio').hidden=vista==='inicio';
+ $('seccionActual').textContent=nombresVista[vista]||vista;
+ window.scrollTo({top:0,behavior:'instant'});
+}
+function navegar(vista){
+ if(ocupado())return;
+ if(!$('editor').hidden && !confirm('¿Salir del formulario sin guardar los cambios?'))return;
+ if(!$('editor').hidden){sesionEditor++;editando=null;fotosActuales=[];}
+ $('mensaje').hidden=true;
+ if(vista==='agregar') $('nuevoProducto').click(); else mostrarVista(vista);
+}
+document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>navegar(b.dataset.ir));
+$('volverInicio').onclick=()=>navegar('inicio');
+$('irRetiro').onclick=()=>{if(ocupado())return;navegar('economia');$('ecoTipo').value='retiro';$('ecoMovimiento').scrollIntoView({behavior:'smooth'});};
+
 /* TALLES */
 
 for (let talle = 35; talle <= 46; talle++) {
@@ -808,7 +834,7 @@ onAuthStateChanged(auth, async usuario => {
     $("login").hidden = true;
     $("panel").hidden = false;
     $("salir").hidden = false;
-    $("editor").hidden = true;
+    mostrarVista("inicio");
 
     cargarDatos();
     cargarVentas(); cargarEconomia();
@@ -1168,7 +1194,7 @@ $("nuevoProducto").onclick = () => {
 
     $("tituloEditor").textContent = "Nuevo producto";
 
-    $("editor").hidden = false;
+    mostrarVista("agregar");
 
     mostrarFotos();
 
@@ -1187,6 +1213,7 @@ $("cancelar").onclick = () => {
 
     editando = null;
     fotosActuales = [];
+    mostrarVista("productos");
 };
 
 /* GUARDAR PRODUCTO */
@@ -1288,6 +1315,7 @@ $("formProducto").addEventListener("submit", async e => {
             );
         }
 
+        mostrarVista("productos");
         mensaje("✓ Producto guardado correctamente.");
 
         $("editor").hidden = true;
@@ -1360,7 +1388,7 @@ function editarProducto(id) {
 
     $("tituloEditor").textContent = "Editar producto";
 
-    $("editor").hidden = false;
+    mostrarVista("agregar");
 
     mostrarFotos();
 
