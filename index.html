@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -453,6 +452,75 @@ footer strong {
     }
 }
 </style>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<style>
+#instalacionApp { margin: 18px auto 0; max-width: 420px; }
+#instalacionApp[hidden], #ayudaInstalacion[hidden] { display: none !important; }
+#instalarApp { border: 1px solid var(--gold); }
+#ayudaInstalacion { font-size: 13px; line-height: 1.6; color: #ddd; margin: 12px 0 0; }
+</style>
+<script>
+(() => {
+    let solicitud = null;
+    const modo = window.matchMedia('(display-mode: standalone)');
+    const instalado = () => modo.matches || navigator.standalone === true;
+    const ios = /iPad|iPhone|iPod/i.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    window.addEventListener('beforeinstallprompt', evento => {
+        evento.preventDefault();
+        solicitud = evento;
+        actualizar();
+    });
+    function actualizar() {
+        const zona = document.getElementById('instalacionApp');
+        if (zona) zona.hidden = instalado();
+    }
+    window.addEventListener('appinstalled', () => {
+        solicitud = null;
+        const zona = document.getElementById('instalacionApp');
+        if (zona) zona.hidden = true;
+    });
+    if (modo.addEventListener) modo.addEventListener('change', actualizar);
+    document.addEventListener('DOMContentLoaded', () => {
+        const boton = document.getElementById('instalarApp');
+        const ayuda = document.getElementById('ayudaInstalacion');
+        actualizar();
+        boton.addEventListener('click', async () => {
+            if (instalado()) { actualizar(); return; }
+            if (solicitud) {
+                const evento = solicitud;
+                solicitud = null;
+                boton.disabled = true;
+                try {
+                    await evento.prompt();
+                    const resultado = await evento.userChoice;
+                    if (resultado.outcome === 'accepted') {
+                        ayuda.textContent = 'Solicitud de instalación aceptada.';
+                        ayuda.hidden = false;
+                    }
+                } catch (error) {
+                    ayuda.textContent = 'No se pudo abrir la instalación. Probá desde el menú del navegador.';
+                    ayuda.hidden = false;
+                } finally { boton.disabled = false; }
+                return;
+            }
+            ayuda.textContent = ios
+                ? 'Abrí ZapaStyle en Safari, tocá Compartir y elegí Agregar a inicio. Confirmá con Agregar.'
+                : 'Abrí el menú del navegador (⋮) y buscá Instalar aplicación o Agregar a pantalla de inicio. Si no aparece, probá con Chrome o Edge y actualizá la página.';
+            ayuda.hidden = !ayuda.hidden;
+        });
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./sw.js').catch(error => {
+                console.error('ZapaStyle: error al registrar el service worker', error);
+            });
+        }
+    });
+})();
+</script>
 </head>
 
 <body>
@@ -467,6 +535,10 @@ footer strong {
         <a href="#catalogo" id="navOfertas">OFERTAS</a>
         <a href="#contacto">CONTACTO</a>
     </nav>
+    <div id="instalacionApp" hidden>
+        <button type="button" id="instalarApp">⬇ INSTALAR ZAPASTYLE</button>
+        <p id="ayudaInstalacion" role="status" hidden></p>
+    </div>
 </header>
 
 <section class="hero">
