@@ -352,6 +352,13 @@ small { color: #aaa; }
 @media(max-width:650px){.menu-admin{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.menu-admin button{padding:14px 10px}}
 
 .eco-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}.eco-kpi{background:#151515;border:1px solid #514323;border-radius:12px;padding:20px;min-width:0}.eco-kpi small{display:block;margin-bottom:10px}.eco-kpi strong{font-size:26px;display:block;color:var(--gold);overflow-wrap:anywhere}.eco-kpi.caja{grid-column:1/-1;border-color:var(--gold)}.eco-kpi.caja strong{font-size:40px}.eco-kpi.verde strong,.eco-kpi.caja strong{color:#65c989}.eco-kpi.rojo strong{color:#f08080}.eco-kpi.pendiente strong{color:#e9a74c}.eco-kpi strong.negativo{color:#f08080}.eco-acciones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}.eco-acciones button{background:#151515;color:var(--gold);border:1px solid #806c2d;padding:20px;text-align:left}.eco-acciones button:hover{background:#282317}.eco-apertura{background:transparent;color:#ccc;border:1px solid #555}.eco-detalles{margin-top:20px;color:#aaa;font-size:13px}.eco-detalles summary{cursor:pointer;color:var(--gold)}#ecoHistorial p{padding:12px;border-bottom:1px solid #444;margin:0;overflow-wrap:anywhere}@media(max-width:650px){.eco-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.eco-kpi{padding:12px}.eco-kpi strong{font-size:20px}.eco-kpi.caja strong{font-size:32px}.eco-acciones button{padding:12px}}
+
+#listaProductos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}
+.catalogo-admin{background:#151515;border:1px solid #806c2d;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.catalogo-foto{height:220px;background:#101010;display:grid;place-items:center;color:#aaa}.catalogo-foto img{width:100%;height:220px;object-fit:contain}
+.catalogo-cuerpo{padding:16px;display:flex;flex-direction:column;gap:10px;flex:1}.catalogo-cuerpo h3,.catalogo-cuerpo p{margin:0}.catalogo-precio{font-size:24px;color:var(--gold)}
+.catalogo-talles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.catalogo-talle{background:#242424;text-align:center;padding:7px 2px;border-radius:5px}.catalogo-talle strong{display:block;margin-top:4px}.stock-si{color:#65c989}.stock-no{color:#ff9999}.catalogo-cuerpo .acciones{margin-top:auto}.catalogo-cuerpo .acciones button{flex:1;padding:10px 8px}
+#filtrosProductos{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}#filtrosProductos button[aria-pressed="false"]{background:#333;color:white}#resultadoProductos{margin:0 0 14px;color:#aaa}
 </style>
 </head>
 
@@ -604,7 +611,8 @@ small { color: #aaa; }
         <input type="search" id="buscar"
         placeholder="Buscar por nombre, marca o modelo...">
 
-        <div id="listaProductos"></div>
+        <div id="filtrosProductos" aria-label="Filtros de productos">
+<button type="button" data-filtro="todos" aria-pressed="true">Todos</button><button type="button" data-filtro="stock" aria-pressed="false">Con stock</button><button type="button" data-filtro="sin" aria-pressed="false">Sin stock</button><button type="button" data-filtro="oferta" aria-pressed="false">Ofertas</button><button type="button" data-filtro="oculto" aria-pressed="false">Ocultos</button></div><p id="resultadoProductos" role="status"></p><div id="listaProductos"></div>
 
     </section>
 
@@ -731,7 +739,7 @@ function actualizarBotones() {
     $("salir").disabled = bloqueo;
 
     document.querySelectorAll(
-        ".editar, .eliminar, .foto-acciones button"
+        ".editar, .eliminar, .visibilidad, .foto-acciones button"
     ).forEach(boton => {
         boton.disabled = bloqueo;
     });
@@ -1434,101 +1442,22 @@ async function eliminarProducto(id) {
 
 /* LISTADO DE PRODUCTOS */
 
-function mostrarProductos() {
-
-    const texto = $("buscar").value.toLowerCase().trim();
-
-    const lista = Object.entries(productos).filter(([id, p]) =>
-
-        `${p.nombre || ""} ${p.marca || ""} ${p.modelo || ""}`
-        .toLowerCase().includes(texto)
-    );
-
-    $("listaProductos").innerHTML = "";
-
-    if (!lista.length) {
-
-        $("listaProductos").textContent =
-            "No hay productos para mostrar.";
-
-        return;
-    }
-
-    lista.forEach(([id, p]) => {
-
-        const fila = document.createElement("article");
-
-        fila.className = "producto";
-
-        const imagen = urlSegura(p.imagen);
-
-        const cantidadFotos = Object.values(
-            p.imagenes || (p.imagen ? [p.imagen] : [])
-        ).length;
-
-        fila.innerHTML = `
-
-            ${imagen
-                ? `<img src="${escapar(imagen)}" alt="Producto">`
-                : ""}
-
-            <div class="info">
-
-                <h3>${escapar(p.nombre)}</h3>
-
-                <p>
-                    ${escapar(p.marca)}
-                    ${escapar(p.modelo)}
-                </p>
-
-                <p>
-                    ${moneda(p.precio)} |
-                    Stock: ${stockTotal(p)} pares
-                </p>
-
-                <p>
-                    ${escapar(p.categoria)} |
-                    📷 ${cantidadFotos} fotos
-                </p>
-
-                ${p.oferta
-                    ? '<span class="etiqueta">OFERTA</span>'
-                    : ""}
-
-                ${p.destacado
-                    ? '<span class="etiqueta">DESTACADO</span>'
-                    : ""}
-
-                ${p.visible === false
-                    ? '<span class="etiqueta">OCULTO</span>'
-                    : ""}
-
-            </div>
-
-            <div class="acciones">
-
-                <button class="editar">
-                    Editar
-                </button>
-
-                <button class="danger eliminar">
-                    Eliminar
-                </button>
-
-            </div>
-        `;
-
-        fila.querySelector(".editar").onclick =
-            () => editarProducto(id);
-
-        fila.querySelector(".eliminar").onclick =
-            () => eliminarProducto(id);
-
-        $("listaProductos").appendChild(fila);
-    });
-
-    actualizarBotones();
+let filtroProductos='todos';
+function mostrarProductos(){
+ const texto=$("buscar").value.toLowerCase().trim();
+ const lista=Object.entries(productos).filter(([id,p])=>`${p.nombre||''} ${p.marca||''} ${p.modelo||''}`.toLowerCase().includes(texto)&&({todos:true,stock:stockTotal(p)>0,sin:stockTotal(p)===0,oferta:!!p.oferta,oculto:p.visible===false}[filtroProductos]));
+ const cont=$('listaProductos');cont.replaceChildren();$('resultadoProductos').textContent=lista.length+' producto(s)';
+ if(!lista.length){cont.textContent='No hay productos para mostrar.';return;}
+ for(const [id,p] of lista){
+ const fila=document.createElement('article');fila.className='catalogo-admin';const imagen=urlSegura(p.imagen)||Object.values(p.imagenes||{}).map(urlSegura).find(Boolean);const n=stockTotal(p);
+ const talles=Array.from({length:12},(_,i)=>35+i).map(t=>`<div class="catalogo-talle"><small>${t}</small><strong class="${Number(p.stock?.[t])>0?'stock-si':'stock-no'}">${escapar(Number(p.stock?.[t]||0))}</strong></div>`).join('');
+ fila.innerHTML=`<div class="catalogo-foto">${imagen?`<img loading="lazy" src="${escapar(imagen)}" alt="${escapar(p.nombre)}">`:'Sin fotografía'}</div><div class="catalogo-cuerpo"><h3>${escapar(p.nombre)}</h3><small>${escapar(p.marca)} · ${escapar(p.modelo)} · ${escapar(p.categoria)}</small><div>${p.oferta?'<span class="etiqueta">OFERTA</span>':''}${p.destacado?'<span class="etiqueta">DESTACADO</span>':''}${p.visible===false?'<span class="etiqueta">OCULTO</span>':''}</div><strong class="catalogo-precio">${moneda(p.precio)} <small>contado</small></strong>${p.oferta&&Number(p.precioAnterior)>0?`<small>Antes: <s>${moneda(p.precioAnterior)}</s></small>`:''}<p>${Number(p.precioCuotas)>0?`${moneda(p.precioCuotas)} total en ${escapar(p.cuotas||2)} cuotas`:'Sin precio financiado'}</p><strong class="${n>0?'stock-si':'stock-no'}">Stock: ${n} pares</strong><small>Stock por talle</small><div class="catalogo-talles">${talles}</div><div class="acciones"><button class="editar">Editar</button><button class="secondary visibilidad">${p.visible===false?'Mostrar':'Ocultar'}</button><button class="danger eliminar">Eliminar</button></div></div>`;
+ fila.querySelector('.editar').onclick=()=>editarProducto(id);fila.querySelector('.eliminar').onclick=()=>eliminarProducto(id);
+ fila.querySelector('.visibilidad').onclick=async()=>{if(!esAdmin()||ocupado())return;guardando=true;actualizarBotones();try{const actual=(await get(ref(db,'productos/'+id))).val();if(!actual)throw Error('Producto inexistente');await update(ref(db,'productos/'+id),{visible:actual.visible===false,actualizado:Date.now()});mensaje('Visibilidad actualizada.');}catch(e){mensaje('Error: '+e.message);}finally{guardando=false;actualizarBotones();}};
+ cont.append(fila);
+ }actualizarBotones();
 }
+$('filtrosProductos').addEventListener('click',e=>{const b=e.target.closest('button[data-filtro]');if(!b)return;filtroProductos=b.dataset.filtro;for(const x of $('filtrosProductos').querySelectorAll('button'))x.setAttribute('aria-pressed',String(x===b));mostrarProductos();});
 
 /* ESTADISTICAS */
 
