@@ -451,6 +451,9 @@ footer strong {
         padding: 10px 12px;
     }
 }
+
+.compartir-producto { width:100%; margin-top:8px; background:#183d2b; color:#fff; border:1px solid #25d366; }
+.compartir-producto:hover { background:#22573d; color:#fff; }
 </style>
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" href="./icon-192.png">
@@ -751,6 +754,7 @@ $("filtroTalle").onchange = mostrarProductos;
 $("filtroMarca").onchange = mostrarProductos;
 $("orden").onchange = mostrarProductos;
 
+let enlaceAtendido = false;
 onValue(ref(db, "productos"), snapshot => {
 
     productos = Object.entries(snapshot.val() || {})
@@ -761,6 +765,14 @@ onValue(ref(db, "productos"), snapshot => {
     actualizarMarcas();
     mostrarProductos();
     actualizarCarrito();
+    if (!enlaceAtendido) {
+        enlaceAtendido = true;
+        const id = new URLSearchParams(location.search).get("producto");
+        if (id) {
+            const tarjeta = Array.from(document.querySelectorAll(".product")).find(el => el.dataset.producto === id);
+            if (tarjeta) tarjeta.scrollIntoView({block:"center"});
+        }
+    }
 
 }, error => {
 
@@ -865,6 +877,7 @@ function mostrarProductos() {
         const tarjeta = document.createElement("article");
 
         tarjeta.className = "product";
+        tarjeta.dataset.producto = p.id;
 
         tarjeta.innerHTML = `
             <div class="image-area">
@@ -938,6 +951,7 @@ function mostrarProductos() {
                 <button class="agregar">
                     AGREGAR AL CARRITO
                 </button>
+                <button type="button" class="compartir-producto">COMPARTIR POR WHATSAPP</button>
 
             </div>
         `;
@@ -980,6 +994,14 @@ function mostrarProductos() {
             agregarCarrito(p.id, talleElegido);
         };
 
+        tarjeta.querySelector(".compartir-producto").onclick = () => {
+            const enlace = new URL(location.href);
+            enlace.search = "";
+            enlace.hash = "";
+            enlace.searchParams.set("producto", p.id);
+            const mensaje = ["👟 ZapaStyle", p.nombre, "Contado: " + moneda(p.precio), financiado > 0 ? cuotas + " pagos de " + moneda(financiado / cuotas) : "", fotos[fotoActual] ? "Foto: " + fotos[fotoActual] : "", "Ver producto: " + enlace.href].filter(Boolean).join("\n");
+            window.open("https://wa.me/?text=" + encodeURIComponent(mensaje), "_blank", "noopener,noreferrer");
+        };
         $("productos").appendChild(tarjeta);
     });
 }
