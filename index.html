@@ -566,10 +566,10 @@ footer strong {
     </div>
 </header>
 
-<section class="hero">
-    <h1>Marcá la diferencia</h1>
-    <p>Encontrá las zapatillas que van con tu estilo.</p>
-    <a class="btn" href="#catalogo">VER CATÁLOGO</a>
+<section class="hero" id="bannerHero">
+    <h1 id="bannerTitulo">Marcá la diferencia</h1>
+    <p id="bannerDescripcion">Encontrá las zapatillas que van con tu estilo.</p>
+    <a class="btn" id="bannerBoton" href="#catalogo">VER CATÁLOGO</a><div id="bannerControles" hidden style="margin-top:16px"><button id="bannerPrev" aria-label="Banner anterior">❮</button> <button id="bannerPausa">Pausar</button> <button id="bannerNext" aria-label="Banner siguiente">❯</button></div>
 </section>
 
 <main class="container" id="catalogo">
@@ -1411,6 +1411,11 @@ document.addEventListener("keydown", e => {
 });
 
 actualizarCarrito();
+
+let bannersPublicos=[], bannerPos=0, bannerPausado=matchMedia('(prefers-reduced-motion: reduce)').matches, bannerFirma='';
+function bannersVigentes(){const hoy=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Argentina/Buenos_Aires',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const fecha=['year','month','day'].map(k=>hoy.find(p=>p.type===k).value).join('-');return bannersPublicos.filter(b=>b.activo===true&&urlSegura(b.imagen)&&(!b.inicio||b.inicio<=fecha)&&(!b.fin||b.fin>=fecha)).sort((a,b)=>a.orden-b.orden);}
+function pintarBanner(paso=0){const lista=bannersVigentes(),firma=JSON.stringify(lista);if(firma!==bannerFirma){bannerPos=0;bannerFirma=firma;}if(lista.length)bannerPos=(bannerPos+paso+lista.length)%lista.length;const b=lista[bannerPos];$('bannerHero').style.backgroundImage=b?'linear-gradient(90deg,#000b,#0006),url('+JSON.stringify(urlSegura(b.imagen))+')':'';$('bannerTitulo').textContent=b?.titulo||'Marcá la diferencia';$('bannerDescripcion').textContent=b?b.descripcion||'':'Encontrá las zapatillas que van con tu estilo.';$('bannerBoton').textContent=b?.boton||'VER CATÁLOGO';$('bannerControles').hidden=lista.length<2;$('bannerPausa').textContent=bannerPausado?'Reanudar':'Pausar';$('bannerBoton').onclick=e=>{e.preventDefault();$('buscador').value='';$('filtroTalle').value='';$('filtroMarca').value='';cambiarCategoria(b?.producto?'Todos':(['Todos','Ofertas','Hombre','Mujer','Unisex'].includes(b?.destino)?b.destino:'Todos'));const tarjeta=b?.producto&&Array.from(document.querySelectorAll('.product')).find(el=>el.dataset.producto===b.producto);(tarjeta||$('catalogo')).scrollIntoView({behavior:'smooth'});};}
+$('bannerPrev').onclick=()=>pintarBanner(-1);$('bannerNext').onclick=()=>pintarBanner(1);$('bannerPausa').onclick=()=>{bannerPausado=!bannerPausado;pintarBanner();};onValue(ref(db,'configuracion/banners'),s=>{bannersPublicos=Object.values(s.val()||{});pintarBanner();},()=>{bannersPublicos=[];pintarBanner();});setInterval(()=>{if(!document.hidden)pintarBanner(bannerPausado?0:1);},5000);
 
 </script>
 
