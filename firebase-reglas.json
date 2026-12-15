@@ -1,0 +1,62 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "productos": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === 'FgELdHfkQVXovJF7wxw4bMv3Guf1'"
+    },
+    "configuracion": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === 'FgELdHfkQVXovJF7wxw4bMv3Guf1'"
+    },
+    "ventas": {
+      ".read": "auth != null && auth.uid === 'FgELdHfkQVXovJF7wxw4bMv3Guf1'",
+      ".write": "auth != null && auth.uid === 'FgELdHfkQVXovJF7wxw4bMv3Guf1'",
+      ".indexOn": [
+        "fecha",
+        "clienteId",
+        "estado"
+      ]
+    },
+    "clientes": {
+      ".read": "auth != null && auth.uid === 'FgELdHfkQVXovJF7wxw4bMv3Guf1'",
+      ".write": "auth != null && auth.uid === 'FgELdHfkQVXovJF7wxw4bMv3Guf1'"
+    },
+    "cobranzas": {
+      ".read": "auth != null && auth.uid === 'FgELdHfkQVXovJF7wxw4bMv3Guf1'",
+      ".write": "auth != null && auth.uid === 'FgELdHfkQVXovJF7wxw4bMv3Guf1'",
+      ".indexOn": [
+        "fecha",
+        "ventaId"
+      ]
+    },
+    "economia": {
+      ".read": "auth != null && auth.uid === 'FgELdHfkQVXovJF7wxw4bMv3Guf1'",
+      ".write": "auth != null && auth.uid === 'FgELdHfkQVXovJF7wxw4bMv3Guf1'"
+    },
+    "cupones": {
+      ".read": "auth != null && auth.uid === 'FgELdHfkQVXovJF7wxw4bMv3Guf1'",
+      ".write": "auth != null && auth.uid === 'FgELdHfkQVXovJF7wxw4bMv3Guf1'"
+    },
+    "estadisticas": {
+      ".read": "auth != null && auth.uid === 'FgELdHfkQVXovJF7wxw4bMv3Guf1'",
+      "$id": {
+        ".write": "!data.exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['tipo','producto','fecha']) && newData.child('fecha').isNumber() && newData.child('fecha').val() <= now + 60000 && newData.child('fecha').val() >= now - 600000 && (newData.child('tipo').val() === 'visita' || newData.child('tipo').val() === 'producto') && newData.child('producto').isString() && newData.child('producto').val().length <= 128",
+        "tipo": {
+          ".validate": true
+        },
+        "producto": {
+          ".validate": true
+        },
+        "fecha": {
+          ".validate": true
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}

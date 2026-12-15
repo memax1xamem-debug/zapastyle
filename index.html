@@ -677,7 +677,7 @@ from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
     getDatabase,
     ref,
-    onValue
+    onValue, push, set
 }
 from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
@@ -699,7 +699,8 @@ const $ = id => document.getElementById(id);
 let productos = [];
 let whatsapp = "";
 let categoriaActual = "Todos";
-let carrito = [];
+const fecha32=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'America/Argentina/Buenos_Aires'});function promoDescuento32(total,n,p){return p?.activo===true&&n>=Number(p.min)&&Number(p.pct)>0&&Number(p.pct)<=90?Math.round(total*Number(p.pct))/100:0;}let promo32={};
+let carrito = []; try { const saved=JSON.parse(localStorage.getItem('zapa-carrito-v2')||'[]'); if(Array.isArray(saved)) carrito=saved.filter(x=>x&&typeof x.id==='string'&&/^\d{2}$/.test(String(x.talle))&&['contado','cuotas'].includes(x.pago)).slice(0,200); } catch {}
 let catalogoCargado = false;
 const claveFavoritos = "zapastyleFavoritos";
 let favoritos = new Set();
@@ -1021,7 +1022,7 @@ function mostrarProductos() {
 
         if (foto) {
 
-            foto.onclick = () => abrirVisor(fotos, fotoActual);
+            foto.onclick = () => {evento32("producto",p.id);abrirVisor(fotos, fotoActual);};
 
             foto.onerror = () => {
                 foto.alt = "Fotografía no disponible";
@@ -1233,8 +1234,10 @@ function validarCarrito() {
 }
 
 function actualizarCarrito() {
+    if (!catalogoCargado) { $('cantidad').textContent=carrito.length; $('enviarPedido').disabled=true; return; }
 
     const cambioStock = validarCarrito();
+    try {localStorage.setItem('zapa-carrito-v2',JSON.stringify(carrito));} catch {}
 
     $("cantidad").textContent = carrito.length;
 
@@ -1314,7 +1317,7 @@ function actualizarCarrito() {
         $("itemsCarrito").appendChild(aviso);
     }
 
-    $("total").textContent = "Total: " + moneda(total);
+    const d=promoDescuento32(total,carrito.length,promo32);$("total").textContent = (d?"Descuento: "+moneda(d)+" · ":"")+"Total: " + moneda(total-d);
 
     $("enviarPedido").disabled = !carrito.length;
 }
@@ -1394,7 +1397,7 @@ $("enviarPedido").onclick = () => {
         total += precio;
     });
 
-    mensaje += "TOTAL: " + moneda(total);
+    const d=promoDescuento32(total,carrito.length,promo32);if(d)mensaje+="Descuento por cantidad estimado: "+moneda(d)+"\n";mensaje += "TOTAL ESTIMADO: " + moneda(total-d);
     mensaje += "\n\n¿Me confirman disponibilidad y entrega?";
 
     abrirWhatsApp(mensaje);
@@ -1421,6 +1424,8 @@ $('bannerPrev').onclick=()=>pintarBanner(-1);$('bannerNext').onclick=()=>pintarB
 
 
 onValue(ref(db,'configuracion/apariencia'),s=>{const d={"nombre": "ZapaStyle", "eslogan": "TU ESTILO, TUS PASOS", "titulo": "Marcá la diferencia", "descripcion": "Encontrá las zapatillas que van con tu estilo.", "catalogo": "Nuestro catálogo", "pie": "Consultas y pedidos por WhatsApp.", "principal": "#d4af37", "fondo": "#101010", "tarjeta": "#1b1b1b", "texto": "#f5f5f5", "secundario": "#080808", "boton": "#111111", "radio": "12"},v=s.val()||{};apariencia={...d,...v};const r=document.documentElement.style;for(const [k,c] of Object.entries({principal:'--gold',fondo:'--black',tarjeta:'--card',texto:'--white',secundario:'--personal-sec',boton:'--personal-boton'}))r.setProperty(c,/^#[0-9a-f]{6}$/i.test(v[k]||'')?v[k]:d[k]);r.setProperty('--personal-radio',Math.max(0,Math.min(30,Number(v.radio??12)||0))+'px');document.querySelector('.logo').textContent=apariencia.nombre;document.querySelector('.slogan').textContent=apariencia.eslogan;document.querySelector('.section-title').textContent=apariencia.catalogo;document.querySelector('footer strong').textContent=apariencia.nombre;const ps=document.querySelectorAll('footer p');ps[0].textContent=apariencia.eslogan;ps[1].textContent=apariencia.pie;ps[2].textContent='© 2026 '+apariencia.nombre;document.title=apariencia.nombre+' | Catálogo';const im=$('logoPersonal'),u=urlSegura(v.logo);im.hidden=!u;if(u)im.src=u;else im.removeAttribute('src');pintarBanner();});
+function evento32(tipo,producto=''){try{const k='zapa-evento-'+tipo+'-'+producto;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');set(push(ref(db,'estadisticas')),{tipo,producto,fecha:Date.now()}).catch(()=>{});}catch{}}
+onValue(ref(db,'configuracion/promocionCantidad'),s=>{promo32=s.val()||{};actualizarCarrito();});evento32('visita');
 </script>
 
 <dialog id="dialogoCompartir" aria-labelledby="tituloCompartir">
