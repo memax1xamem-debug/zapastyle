@@ -466,6 +466,7 @@ footer strong {
 .visor-flecha[hidden] { display:none !important; }
 #visorAnterior { left:8px; } #visorSiguiente { right:8px; }
 #visorContador { position:absolute; bottom:24px; background:#222d; padding:8px 15px; border-radius:20px; }
+header,footer{background:var(--personal-sec,#080808)} .product{border-radius:var(--personal-radio,12px)} button,.btn{border-radius:var(--personal-radio,7px)} button:not(.favorito):not(.visor-flecha),.btn{color:var(--personal-boton,#111)} .product .info{color:var(--white)} #logoPersonal[hidden]{display:none!important}
 </style>
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" href="./icon-192.png">
@@ -551,7 +552,7 @@ footer strong {
 <body>
 
 <header id="inicio">
-    <div class="logo">ZapaStyle</div>
+    <img id="logoPersonal" alt="Logo" hidden style="max-width:220px;max-height:100px;object-fit:contain"><div class="logo">ZapaStyle</div>
     <div class="slogan">TU ESTILO, TUS PASOS</div>
 
     <nav>
@@ -1414,9 +1415,12 @@ actualizarCarrito();
 
 let bannersPublicos=[], bannerPos=0, bannerPausado=matchMedia('(prefers-reduced-motion: reduce)').matches, bannerFirma='';
 function bannersVigentes(){const hoy=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Argentina/Buenos_Aires',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const fecha=['year','month','day'].map(k=>hoy.find(p=>p.type===k).value).join('-');return bannersPublicos.filter(b=>b.activo===true&&urlSegura(b.imagen)&&(!b.inicio||b.inicio<=fecha)&&(!b.fin||b.fin>=fecha)).sort((a,b)=>a.orden-b.orden);}
-function pintarBanner(paso=0){const lista=bannersVigentes(),firma=JSON.stringify(lista);if(firma!==bannerFirma){bannerPos=0;bannerFirma=firma;}if(lista.length)bannerPos=(bannerPos+paso+lista.length)%lista.length;const b=lista[bannerPos];$('bannerHero').style.backgroundImage=b?'linear-gradient(90deg,#000b,#0006),url('+JSON.stringify(urlSegura(b.imagen))+')':'';$('bannerTitulo').textContent=b?.titulo||'Marcá la diferencia';$('bannerDescripcion').textContent=b?b.descripcion||'':'Encontrá las zapatillas que van con tu estilo.';$('bannerBoton').textContent=b?.boton||'VER CATÁLOGO';$('bannerControles').hidden=lista.length<2;$('bannerPausa').textContent=bannerPausado?'Reanudar':'Pausar';$('bannerBoton').onclick=e=>{e.preventDefault();$('buscador').value='';$('filtroTalle').value='';$('filtroMarca').value='';cambiarCategoria(b?.producto?'Todos':(['Todos','Ofertas','Hombre','Mujer','Unisex'].includes(b?.destino)?b.destino:'Todos'));const tarjeta=b?.producto&&Array.from(document.querySelectorAll('.product')).find(el=>el.dataset.producto===b.producto);(tarjeta||$('catalogo')).scrollIntoView({behavior:'smooth'});};}
+let apariencia={"nombre": "ZapaStyle", "eslogan": "TU ESTILO, TUS PASOS", "titulo": "Marcá la diferencia", "descripcion": "Encontrá las zapatillas que van con tu estilo.", "catalogo": "Nuestro catálogo", "pie": "Consultas y pedidos por WhatsApp.", "principal": "#d4af37", "fondo": "#101010", "tarjeta": "#1b1b1b", "texto": "#f5f5f5", "secundario": "#080808", "boton": "#111111", "radio": "12"};
+function pintarBanner(paso=0){const lista=bannersVigentes(),firma=JSON.stringify(lista);if(firma!==bannerFirma){bannerPos=0;bannerFirma=firma;}if(lista.length)bannerPos=(bannerPos+paso+lista.length)%lista.length;const b=lista[bannerPos];$('bannerHero').style.backgroundImage=b?'linear-gradient(90deg,#000b,#0006),url('+JSON.stringify(urlSegura(b.imagen))+')':'';$('bannerTitulo').textContent=b?.titulo||apariencia.titulo;$('bannerDescripcion').textContent=b?b.descripcion||'':apariencia.descripcion;$('bannerBoton').textContent=b?.boton||'VER CATÁLOGO';$('bannerControles').hidden=lista.length<2;$('bannerPausa').textContent=bannerPausado?'Reanudar':'Pausar';$('bannerBoton').onclick=e=>{e.preventDefault();$('buscador').value='';$('filtroTalle').value='';$('filtroMarca').value='';cambiarCategoria(b?.producto?'Todos':(['Todos','Ofertas','Hombre','Mujer','Unisex'].includes(b?.destino)?b.destino:'Todos'));const tarjeta=b?.producto&&Array.from(document.querySelectorAll('.product')).find(el=>el.dataset.producto===b.producto);(tarjeta||$('catalogo')).scrollIntoView({behavior:'smooth'});};}
 $('bannerPrev').onclick=()=>pintarBanner(-1);$('bannerNext').onclick=()=>pintarBanner(1);$('bannerPausa').onclick=()=>{bannerPausado=!bannerPausado;pintarBanner();};onValue(ref(db,'configuracion/banners'),s=>{bannersPublicos=Object.values(s.val()||{});pintarBanner();},()=>{bannersPublicos=[];pintarBanner();});setInterval(()=>{if(!document.hidden)pintarBanner(bannerPausado?0:1);},5000);
 
+
+onValue(ref(db,'configuracion/apariencia'),s=>{const d={"nombre": "ZapaStyle", "eslogan": "TU ESTILO, TUS PASOS", "titulo": "Marcá la diferencia", "descripcion": "Encontrá las zapatillas que van con tu estilo.", "catalogo": "Nuestro catálogo", "pie": "Consultas y pedidos por WhatsApp.", "principal": "#d4af37", "fondo": "#101010", "tarjeta": "#1b1b1b", "texto": "#f5f5f5", "secundario": "#080808", "boton": "#111111", "radio": "12"},v=s.val()||{};apariencia={...d,...v};const r=document.documentElement.style;for(const [k,c] of Object.entries({principal:'--gold',fondo:'--black',tarjeta:'--card',texto:'--white',secundario:'--personal-sec',boton:'--personal-boton'}))r.setProperty(c,/^#[0-9a-f]{6}$/i.test(v[k]||'')?v[k]:d[k]);r.setProperty('--personal-radio',Math.max(0,Math.min(30,Number(v.radio??12)||0))+'px');document.querySelector('.logo').textContent=apariencia.nombre;document.querySelector('.slogan').textContent=apariencia.eslogan;document.querySelector('.section-title').textContent=apariencia.catalogo;document.querySelector('footer strong').textContent=apariencia.nombre;const ps=document.querySelectorAll('footer p');ps[0].textContent=apariencia.eslogan;ps[1].textContent=apariencia.pie;ps[2].textContent='© 2026 '+apariencia.nombre;document.title=apariencia.nombre+' | Catálogo';const im=$('logoPersonal'),u=urlSegura(v.logo);im.hidden=!u;if(u)im.src=u;else im.removeAttribute('src');pintarBanner();});
 </script>
 
 <dialog id="dialogoCompartir" aria-labelledby="tituloCompartir">
