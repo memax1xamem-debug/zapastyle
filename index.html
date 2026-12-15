@@ -536,6 +536,16 @@ footer strong {
     });
 })();
 </script>
+<style>
+#zonaCompartir {display:flex;justify-content:center;margin:0 0 24px;}
+#dialogoCompartir {width:min(420px,92vw);max-height:90vh;overflow:auto;background:#181818;color:#fff;border:1px solid var(--gold);border-radius:14px;padding:20px;text-align:center;}
+#dialogoCompartir::backdrop {background:#000b;}
+#dialogoCompartir .acciones {display:grid;gap:10px;margin-top:15px;}
+#dialogoCompartir img {width:min(240px,100%);height:auto;display:block;margin:12px auto;}
+#dialogoCompartir a {display:block;text-align:center;}
+#dialogoCompartir input {width:100%;font-size:13px;}
+#dialogoCompartir [hidden] {display:none!important;}
+</style>
 </head>
 
 <body>
@@ -565,6 +575,7 @@ footer strong {
 <main class="container" id="catalogo">
 
     <h2 class="section-title">Nuestro catálogo</h2>
+    <div id="zonaCompartir"><button type="button" id="abrirCompartirCatalogo">↗ COMPARTIR CATÁLOGO</button></div>
 
     <div class="categories" id="categorias">
         <button class="active" data-cat="Todos">Todos</button>
@@ -1403,5 +1414,31 @@ actualizarCarrito();
 
 </script>
 
+<dialog id="dialogoCompartir" aria-labelledby="tituloCompartir">
+<h2 id="tituloCompartir" style="color:var(--gold)">Compartir ZapaStyle</h2>
+<p>Escaneá el código QR para abrir nuestro catálogo.</p>
+<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAewAAAHsAQAAAAA4UaPNAAADAklEQVR4nO2dYY7cIAyFn6v+JzfY+x9rbwAncH8Yg0lStZ2ZTtabh6KIMHwKkbzIfhhWFE+U9uMZGiBOnDhx4sSJEydOnPhTRVVVg1Nf+qNWLO0Ayr6b1tTfTvzeuNmwGXkTq4iIWb5WN/jY7YVvJ078ClxEZAMA2YAmskErZOvXsdtr306c+LvwnydtpUq4Wwua/Ie3Eyf+fvzM5psoIE20bQpIqdpEgTMlP/W3E78nPm1+mnSpUqo9WkUAFJVSsbf81N9O/N54EyvjB9kgH2oVFO0+/L7b1xg8ceL/UPo8v8zeTaxluDQ6Wl78duLE34+7Pj+096JaYdfSAUGud8WS+jzxhDjcescyk/9QtF/o4vxYq7J22jzxnHj3bQTYxariLk0ULRWQotLEZ/zU3078nvji24x8g1kZq64+t8c653niCfEZw3Zx0u5Fp1wJmFAPn961Ubchnh9v0uWaChTVT9FPsTQDVZUPtSQce3z924kTfx/uMezOw6khtnVXp/851EDRtyGeD190my5UutMeNcwxvU+FhzZPPCUe5Pd60CeHVn8weMawxNPinm9j+ZMhPrXKCFZ7vpm1e+erB0+c+CMlzvPDYx9uvHUI4mQQKjnPE0+JH+Z5AIAUtbsAM53SFUt449WDJ078kRLTaZboFYhCDTCTcKbQw3meeD78sNIaV2Brd2xm1lkJjbR54inxNfdguO512fQNLEtRQb1P/e3E74lPmx9CfXdmfEqPq1FRz6TNE8+Jz72BEiomSwo8brVg1vsw34Z4ZnyfY4Yg1KhLN/YIzzEejVcPnjjxR8qMYa2EKBUIlbqs0tKfJ54W3/vzi3oTc+aBWKfNE/8G+HJAWVE0saDVDjRTVTv0AJhbZb/O4IkT/+tydqYTAFuKbRvsfJvg1cf9g1cPnjjxB8q5zYsHsLDTzMLGWG0bZsCb+tuJ3xM/OcdsbgkciTfe3jVM5lUST4yf6DYzdC1zV9TsX7kOSzw1LvrnPr8v/B9qxIkTJ06cOHHixIlfif8CZaPA/YHGbPkAAAAASUVORK5CYII=" alt="Código QR del catálogo ZapaStyle">
+<input id="enlaceCatalogo" readonly value="https://memax1xamem-debug.github.io/zapastyle/" aria-label="Enlace del catálogo">
+<div class="acciones">
+<a class="btn" style="background:#25d366" href="https://wa.me/?text=Mir%C3%A1%20el%20cat%C3%A1logo%20de%20ZapaStyle%3A%20https://memax1xamem-debug.github.io/zapastyle/" target="_blank" rel="noopener noreferrer">Compartir por WhatsApp</a>
+<button type="button" id="copiarCatalogo">Copiar enlace</button>
+<a class="btn" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAewAAAHsAQAAAAA4UaPNAAADAklEQVR4nO2dYY7cIAyFn6v+JzfY+x9rbwAncH8Yg0lStZ2ZTtabh6KIMHwKkbzIfhhWFE+U9uMZGiBOnDhx4sSJEydOnPhTRVVVg1Nf+qNWLO0Ayr6b1tTfTvzeuNmwGXkTq4iIWb5WN/jY7YVvJ078ClxEZAMA2YAmskErZOvXsdtr306c+LvwnydtpUq4Wwua/Ie3Eyf+fvzM5psoIE20bQpIqdpEgTMlP/W3E78nPm1+mnSpUqo9WkUAFJVSsbf81N9O/N54EyvjB9kgH2oVFO0+/L7b1xg8ceL/UPo8v8zeTaxluDQ6Wl78duLE34+7Pj+096JaYdfSAUGud8WS+jzxhDjcescyk/9QtF/o4vxYq7J22jzxnHj3bQTYxariLk0ULRWQotLEZ/zU3078nvji24x8g1kZq64+t8c653niCfEZw3Zx0u5Fp1wJmFAPn961Ubchnh9v0uWaChTVT9FPsTQDVZUPtSQce3z924kTfx/uMezOw6khtnVXp/851EDRtyGeD190my5UutMeNcwxvU+FhzZPPCUe5Pd60CeHVn8weMawxNPinm9j+ZMhPrXKCFZ7vpm1e+erB0+c+CMlzvPDYx9uvHUI4mQQKjnPE0+JH+Z5AIAUtbsAM53SFUt449WDJ078kRLTaZboFYhCDTCTcKbQw3meeD78sNIaV2Brd2xm1lkJjbR54inxNfdguO512fQNLEtRQb1P/e3E74lPmx9CfXdmfEqPq1FRz6TNE8+Jz72BEiomSwo8brVg1vsw34Z4ZnyfY4Yg1KhLN/YIzzEejVcPnjjxR8qMYa2EKBUIlbqs0tKfJ54W3/vzi3oTc+aBWKfNE/8G+HJAWVE0saDVDjRTVTv0AJhbZb/O4IkT/+tydqYTAFuKbRvsfJvg1cf9g1cPnjjxB8q5zYsHsLDTzMLGWG0bZsCb+tuJ3xM/OcdsbgkciTfe3jVM5lUST4yf6DYzdC1zV9TsX7kOSzw1LvrnPr8v/B9qxIkTJ06cOHHixIlfif8CZaPA/YHGbPkAAAAASUVORK5CYII=" download="ZapaStyle-QR.png">Descargar código QR</a>
+<button type="button" id="compartirNativo" hidden>Compartir con otras aplicaciones</button>
+<button type="button" id="cerrarCompartirCatalogo" style="background:#333;color:white">Cerrar ✕</button>
+</div><p id="estadoCompartir" role="status"></p>
+</dialog>
+<script>
+(() => {
+const d=document.getElementById('dialogoCompartir');
+const enlace=document.getElementById('enlaceCatalogo');
+const estado=document.getElementById('estadoCompartir');
+document.getElementById('abrirCompartirCatalogo').onclick=()=>{estado.textContent='';d.showModal();};
+document.getElementById('cerrarCompartirCatalogo').onclick=()=>d.close();
+d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();}});
+document.getElementById('copiarCatalogo').onclick=async()=>{try{await navigator.clipboard.writeText(enlace.value);estado.textContent='¡Enlace copiado!';}catch{enlace.focus();enlace.select();estado.textContent='Seleccioná y copiá el enlace manualmente.';}};
+const nativo=document.getElementById('compartirNativo');
+if(typeof navigator.share==='function'){nativo.hidden=false;nativo.onclick=async()=>{try{await navigator.share({title:'ZapaStyle',text:'Mirá nuestro catálogo de zapatillas',url:enlace.value});}catch(e){if(e.name!=='AbortError')estado.textContent='No se pudo compartir. Probá copiar el enlace.';}};}
+})();
+</script>
 </body>
 </html>
