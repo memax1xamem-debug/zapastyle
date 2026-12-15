@@ -1006,19 +1006,43 @@ function mostrarProductos() {
     });
 }
 
-function abrirVisor(url) {
+const claveVisor = "zapastyleVisor";
+let cerrandoVisor = false;
+function mostrarVisor(url) {
     $("imagenAmpliada").src = url;
     $("visor").style.display = "flex";
 }
-
-$("cerrarVisor").onclick = () => {
+function ocultarVisor() {
     $("visor").style.display = "none";
-};
-
-$("visor").onclick = e => {
-    if (e.target === $("visor")) {
-        $("visor").style.display = "none";
+}
+function abrirVisor(url) {
+    if (cerrandoVisor) return;
+    if (!history.state?.[claveVisor]) {
+        history.pushState({...history.state, [claveVisor]: url}, "");
     }
+    mostrarVisor(url);
+}
+function cerrarFoto() {
+    if (cerrandoVisor) return;
+    if (history.state?.[claveVisor]) {
+        cerrandoVisor = true;
+        history.back();
+    }
+    ocultarVisor();
+}
+window.addEventListener("popstate", e => {
+    cerrandoVisor = false;
+    const url = urlSegura(e.state?.[claveVisor]);
+    if (url) mostrarVisor(url);
+    else ocultarVisor();
+});
+if (history.state?.[claveVisor]) {
+    const url = urlSegura(history.state[claveVisor]);
+    if (url) mostrarVisor(url);
+}
+$("cerrarVisor").onclick = cerrarFoto;
+$("visor").onclick = e => {
+    if (e.target === $("visor")) cerrarFoto();
 };
 
 function agregarCarrito(id, talle) {
@@ -1258,8 +1282,8 @@ $("contactar").onclick = () => {
 
 document.addEventListener("keydown", e => {
     if (e.key === "Escape") {
-        $("visor").style.display = "none";
-        $("overlay").style.display = "none";
+        if ($("visor").style.display === "flex") cerrarFoto();
+        else $("overlay").style.display = "none";
     }
 });
 
