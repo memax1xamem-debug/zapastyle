@@ -454,6 +454,13 @@ footer strong {
 
 .compartir-producto { width:100%; margin-top:8px; background:#183d2b; color:#fff; border:1px solid #25d366; }
 .compartir-producto:hover { background:#22573d; color:#fff; }
+#visor { overflow:hidden; touch-action:none; overscroll-behavior:contain; }
+#imagenAmpliada { touch-action:none; user-select:none; -webkit-user-drag:none; }
+#cerrarVisor, .visor-flecha, #visorContador { z-index:2; }
+.visor-flecha { position:absolute; top:50%; transform:translateY(-50%); background:#222d; color:var(--gold); padding:12px; }
+.visor-flecha[hidden] { display:none !important; }
+#visorAnterior { left:8px; } #visorSiguiente { right:8px; }
+#visorContador { position:absolute; bottom:24px; background:#222d; padding:8px 15px; border-radius:20px; }
 </style>
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" href="./icon-192.png">
@@ -625,7 +632,10 @@ footer strong {
 
 <div id="visor">
     <button id="cerrarVisor">✕</button>
-    <img id="imagenAmpliada" alt="Fotografía del producto">
+    <img id="imagenAmpliada" alt="Fotografía del producto" draggable="false">
+    <button id="visorAnterior" class="visor-flecha" aria-label="Foto anterior">❮</button>
+    <button id="visorSiguiente" class="visor-flecha" aria-label="Foto siguiente">❯</button>
+    <span id="visorContador" aria-live="polite"></span>
 </div>
 
 <footer id="contacto">
@@ -960,7 +970,7 @@ function mostrarProductos() {
 
         if (foto) {
 
-            foto.onclick = () => abrirVisor(fotos[fotoActual]);
+            foto.onclick = () => abrirVisor(fotos, fotoActual);
 
             foto.onerror = () => {
                 foto.alt = "Fotografía no disponible";
@@ -1007,43 +1017,95 @@ function mostrarProductos() {
 }
 
 const claveVisor = "zapastyleVisor";
-let cerrandoVisor = false;
-function mostrarVisor(url) {
-    $("imagenAmpliada").src = url;
-    $("visor").style.display = "flex";
+let cerrandoVisor = false, galeria = [], indice = 0;
+let escala = 1, x = 0, y = 0, gesto = null;
+const visor = $("visor"), imagen = $("imagenAmpliada");
+function transformar() {
+    const limiteX = Math.max(0, (imagen.clientWidth * escala - visor.clientWidth) / 2);
+    const limiteY = Math.max(0, (imagen.clientHeight * escala - visor.clientHeight) / 2);
+    x = Math.max(-limiteX, Math.min(limiteX, x));
+    y = Math.max(-limiteY, Math.min(limiteY, y));
+    imagen.style.transform = `translate(${x}px, ${y}px) scale(${escala})`;
 }
-function ocultarVisor() {
-    $("visor").style.display = "none";
+function resetZoom() { escala = 1; x = y = 0; gesto = null; transformar(); }
+function mostrarVisor(estado) {
+    galeria = (Array.isArray(estado?.fotos) ? estado.fotos : [estado]).map(urlSegura).filter(Boolean);
+    if (!galeria.length) { ocultarVisor(); return; }
+    indice = Math.max(0, Math.min(galeria.length - 1, Number(estado?.indice) || 0));
+    visor.style.display = "flex";
+    imagen.src = galeria[indice];
+    resetZoom();
+    $("visorContador").textContent = `${indice + 1} de ${galeria.length}`;
+    $("visorAnterior").hidden = $("visorSiguiente").hidden = galeria.length < 2;
 }
-function abrirVisor(url) {
+function ocultarVisor() { visor.style.display = "none"; resetZoom(); }
+function abrirVisor(fotos, indice) {
     if (cerrandoVisor) return;
-    if (!history.state?.[claveVisor]) {
-        history.pushState({...history.state, [claveVisor]: url}, "");
-    }
-    mostrarVisor(url);
+    const estado = {fotos, indice};
+    if (!history.state?.[claveVisor]) history.pushState({...history.state, [claveVisor]: estado}, "");
+    else history.replaceState({...history.state, [claveVisor]: estado}, "");
+    mostrarVisor(estado);
+}
+function avanzarFoto(paso) {
+    if (galeria.length < 2 || cerrandoVisor) return;
+    const estado = {fotos: galeria, indice: (indice + paso + galeria.length) % galeria.length};
+    history.replaceState({...history.state, [claveVisor]: estado}, "");
+    mostrarVisor(estado);
 }
 function cerrarFoto() {
     if (cerrandoVisor) return;
-    if (history.state?.[claveVisor]) {
-        cerrandoVisor = true;
-        history.back();
-    }
+    if (history.state?.[claveVisor]) { cerrandoVisor = true; history.back(); }
     ocultarVisor();
 }
 window.addEventListener("popstate", e => {
     cerrandoVisor = false;
-    const url = urlSegura(e.state?.[claveVisor]);
-    if (url) mostrarVisor(url);
+    if (e.state?.[claveVisor]) mostrarVisor(e.state[claveVisor]);
     else ocultarVisor();
 });
-if (history.state?.[claveVisor]) {
-    const url = urlSegura(history.state[claveVisor]);
-    if (url) mostrarVisor(url);
-}
+if (history.state?.[claveVisor]) mostrarVisor(history.state[claveVisor]);
 $("cerrarVisor").onclick = cerrarFoto;
-$("visor").onclick = e => {
-    if (e.target === $("visor")) cerrarFoto();
-};
+$("visorAnterior").onclick = () => avanzarFoto(-1);
+$("visorSiguiente").onclick = () => avanzarFoto(1);
+visor.onclick = e => { if (e.target === visor) cerrarFoto(); };
+const distancia = t => Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+visor.addEventListener("touchstart", e => {
+    if (e.target.closest("button")) return;
+    if (e.touches.length === 2) {
+        gesto = {tipo:"zoom", distancia:distancia(e.touches), escala};
+    } else if (e.touches.length === 1) {
+        gesto = {tipo:escala > 1 ? "mover" : "deslizar", sx:e.touches[0].clientX, sy:e.touches[0].clientY, x,y};
+    }
+}, {passive:true});
+visor.addEventListener("touchmove", e => {
+    if (!gesto) return;
+    if (e.cancelable) e.preventDefault();
+    if (gesto.tipo === "zoom" && e.touches.length === 2) {
+        escala = Math.max(1, Math.min(4, gesto.escala * distancia(e.touches) / Math.max(1,gesto.distancia)));
+        transformar();
+    } else if (gesto.tipo === "mover" && e.touches.length === 1) {
+        x = gesto.x + e.touches[0].clientX - gesto.sx;
+        y = gesto.y + e.touches[0].clientY - gesto.sy;
+        transformar();
+    }
+}, {passive:false});
+visor.addEventListener("touchend", e => {
+    if (gesto?.tipo === "deslizar" && !e.touches.length && e.changedTouches.length) {
+        const dx = e.changedTouches[0].clientX - gesto.sx;
+        const dy = e.changedTouches[0].clientY - gesto.sy;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)*1.3) {
+            if (e.cancelable) e.preventDefault();
+            avanzarFoto(dx < 0 ? 1 : -1);
+        }
+    }
+    gesto = null;
+}, {passive:false});
+visor.addEventListener("touchcancel", () => { gesto = null; });
+document.addEventListener("keydown", e => {
+    if (visor.style.display !== "flex") return;
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        e.preventDefault(); avanzarFoto(e.key === "ArrowLeft" ? -1 : 1);
+    }
+});
 
 function agregarCarrito(id, talle) {
 
