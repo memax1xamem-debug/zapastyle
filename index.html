@@ -454,6 +454,11 @@ footer strong {
 
 .compartir-producto { width:100%; margin-top:8px; background:#183d2b; color:#fff; border:1px solid #25d366; }
 .compartir-producto:hover { background:#22573d; color:#fff; }
+.favorito { position:absolute; top:8px; right:8px; z-index:2; width:44px; height:44px; padding:0; border-radius:50%; background:#111e; color:#fff; border:1px solid var(--gold); font-size:26px; }
+.favorito[aria-pressed="true"] { color:#ff626d; }
+#compartirFavoritos { display:block; margin:0 auto 20px; background:#183d2b; color:white; border:1px solid #25d366; }
+#compartirFavoritos[hidden] { display:none; }
+.etiquetas { right:60px; }
 #visor { overflow:hidden; touch-action:none; overscroll-behavior:contain; }
 #imagenAmpliada { touch-action:none; user-select:none; -webkit-user-drag:none; }
 #cerrarVisor, .visor-flecha, #visorContador { z-index:2; }
@@ -567,8 +572,10 @@ footer strong {
         <button data-cat="Mujer">Mujer</button>
         <button data-cat="Unisex">Unisex</button>
         <button data-cat="Ofertas">Ofertas</button>
+        <button data-cat="Favoritos" id="botonFavoritos">♡ Favoritos (0)</button>
     </div>
 
+    <button type="button" id="compartirFavoritos" hidden>Compartir favoritos por WhatsApp</button>
     <div class="filters">
 
         <input type="search" id="buscador"
@@ -682,6 +689,35 @@ let whatsapp = "";
 let categoriaActual = "Todos";
 let carrito = [];
 let catalogoCargado = false;
+const claveFavoritos = "zapastyleFavoritos";
+let favoritos = new Set();
+try {
+    const guardados = JSON.parse(localStorage.getItem(claveFavoritos) || "[]");
+    if (Array.isArray(guardados)) favoritos = new Set(guardados.filter(id => typeof id === "string"));
+} catch {}
+function actualizarFavoritos() {
+    $("botonFavoritos").textContent = `♡ Favoritos (${favoritos.size})`;
+    $("compartirFavoritos").hidden = categoriaActual !== "Favoritos";
+    $("compartirFavoritos").disabled = !productos.some(p => disponible(p) && favoritos.has(p.id));
+}
+function pintarCorazon(boton, id) {
+    const marcado = favoritos.has(id);
+    boton.textContent = marcado ? "♥" : "♡";
+    boton.setAttribute("aria-pressed", String(marcado));
+    boton.setAttribute("aria-label", marcado ? "Quitar de favoritos" : "Agregar a favoritos");
+}
+$("compartirFavoritos").onclick = () => {
+    const seleccion = productos.filter(p => disponible(p) && favoritos.has(p.id));
+    if (!seleccion.length) return;
+    const mensaje = ["👟 Mis favoritos de ZapaStyle", ...seleccion.map(p => {
+        const enlace = new URL(location.href);
+        enlace.search = ""; enlace.hash = "";
+        enlace.searchParams.set("producto", p.id);
+        return `${p.nombre} — ${moneda(p.precio)}\n${enlace.href}`;
+    })].join("\n\n");
+    window.open("https://wa.me/?text=" + encodeURIComponent(mensaje), "_blank", "noopener,noreferrer");
+};
+actualizarFavoritos();
 
 function moneda(valor) {
     return "$" + Number(valor || 0).toLocaleString("es-AR", {
@@ -822,6 +858,7 @@ function actualizarMarcas() {
 
 function mostrarProductos() {
 
+    actualizarFavoritos();
     if (!catalogoCargado) return;
 
     const texto = $("buscador").value.toLowerCase().trim();
@@ -834,6 +871,7 @@ function mostrarProductos() {
         const coincideCategoria =
             categoriaActual === "Todos" ||
             (categoriaActual === "Ofertas" && p.oferta) ||
+            (categoriaActual === "Favoritos" && favoritos.has(p.id)) ||
             p.categoria === categoriaActual;
 
         const coincideTexto =
@@ -871,7 +909,7 @@ function mostrarProductos() {
 
     if (!filtrados.length) {
         $("productos").innerHTML =
-            '<p class="empty">No hay productos disponibles para esta búsqueda.</p>';
+            categoriaActual === 'Favoritos' ? '<p class="empty">No hay favoritos disponibles para estos filtros. Tocá el corazón de un producto para guardarlo.</p>' : '<p class="empty">No hay productos disponibles para esta búsqueda.</p>';
         return;
     }
 
@@ -898,6 +936,7 @@ function mostrarProductos() {
                     : '<div class="sin-foto">Sin fotografía</div>'
                 }
 
+                <button type="button" class="favorito" aria-pressed="false" aria-label="Agregar a favoritos">♡</button>
                 <div class="etiquetas">
                     ${p.oferta
                         ? '<span class="etiqueta oferta">OFERTA</span>'
@@ -1011,6 +1050,17 @@ function mostrarProductos() {
             enlace.searchParams.set("producto", p.id);
             const mensaje = ["👟 ZapaStyle", p.nombre, "Contado: " + moneda(p.precio), financiado > 0 ? cuotas + " pagos de " + moneda(financiado / cuotas) : "", fotos[fotoActual] ? "Foto: " + fotos[fotoActual] : "", "Ver producto: " + enlace.href].filter(Boolean).join("\n");
             window.open("https://wa.me/?text=" + encodeURIComponent(mensaje), "_blank", "noopener,noreferrer");
+        };
+        const corazon = tarjeta.querySelector(".favorito");
+        pintarCorazon(corazon, p.id);
+        corazon.onclick = () => {
+            if (favoritos.has(p.id)) favoritos.delete(p.id);
+            else favoritos.add(p.id);
+            try { localStorage.setItem(claveFavoritos, JSON.stringify([...favoritos])); }
+            catch { alert("No se pudieron guardar los favoritos en este dispositivo. Se conservarán mientras esté abierta la página."); }
+            pintarCorazon(corazon, p.id);
+            actualizarFavoritos();
+            if (categoriaActual === "Favoritos") mostrarProductos();
         };
         $("productos").appendChild(tarjeta);
     });
